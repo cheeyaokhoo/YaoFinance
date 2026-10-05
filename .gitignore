@@ -1,0 +1,62 @@
+# ==============================
+# Visual Studio
+# ==============================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ==============================
+# .NET Build Output
+# ==============================
+bin/
+obj/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+
+# ==============================
+# Local Database
+# ==============================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ==============================
+# Environment / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Local configuration
+# ==============================
+appsettings.Development.json
+appsettings.Local.json
+
+# ==============================
+# Personal Financial Data
+# ==============================
+*.xlsx
+*.xls
+*.csv
+
+# ==============================
+# Uploaded Receipts / Personal Images
+# ==============================
+wwwroot/uploads/
+uploads/
+receipts/
+
+# ==============================
+# OS
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini

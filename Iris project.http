@@ -1,0 +1,6 @@
+@Iris_project_HostAddress = http://localhost:5185
+
+GET {{Iris_project_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
