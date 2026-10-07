@@ -14,12 +14,13 @@ public class EditModel(FinanceDbContext db) : PageModel
         var expense = await db.Expenses.FindAsync(id);
         if (expense is null) return NotFound();
         Expense = expense;
+        await LoadAccountsAsync();
         return Page();
     }
     public async Task<IActionResult> OnPostAsync(int id)
     {
         if (id != Expense.Id) return BadRequest();
-        if (!ModelState.IsValid) return Page();
+        if (!ModelState.IsValid) { await LoadAccountsAsync(); return Page(); }
         var existing = await db.Expenses.FindAsync(id);
         if (existing is null) return NotFound();
         existing.Date = Expense.Date;
@@ -28,9 +29,11 @@ public class EditModel(FinanceDbContext db) : PageModel
         existing.Category = Expense.Category;
         existing.SubCategory = Expense.SubCategory;
         existing.Merchant = Expense.Merchant;
-        existing.PaymentMethod = Expense.PaymentMethod;
+        existing.AccountId = Expense.AccountId;
         existing.Description = Expense.Description;
         await db.SaveChangesAsync();
         return RedirectToPage("Index");
     }
+
+    private async Task LoadAccountsAsync() => ViewData["Accounts"] = await db.Accounts.AsNoTracking().OrderBy(account => account.Name).ToListAsync();
 }

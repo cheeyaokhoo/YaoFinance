@@ -1,9 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Iris_project.Services;
 
 namespace Iris_project.Pages;
 
-public class IndexModel : PageModel
+public class IndexModel(DashboardService dashboard) : PageModel
 {
-    public IActionResult OnGet() => RedirectToPage("/Expenses/Index");
+    public DashboardSummary Summary { get; private set; } = new();
+
+    public async Task OnGetAsync(CancellationToken cancellationToken)
+    {
+        Summary = await dashboard.GetSummaryAsync(DateTime.Today, cancellationToken);
+    }
 }

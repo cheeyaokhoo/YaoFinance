@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="topbar"><a asp-page="/Expenses/Index" class="brand">Yao Finance</a><nav><a asp-page="/Expenses/Index">Expenses</a><a asp-page="/Expenses/Create">Add expense</a></nav></header>
+    <header class="topbar"><a asp-page="/Index" class="brand">Yao Finance</a><nav><a asp-page="/Index">Dashboard</a><a asp-page="/Expenses/Index">Expenses</a><a asp-page="/Expenses/Create" class="nav-action">Add expense</a></nav></header>
     <main class="container">@RenderBody()</main>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

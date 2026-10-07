@@ -19,7 +19,7 @@ public class IndexModel(FinanceDbContext db) : PageModel
         var now = DateTime.Today;
         var year = Year ?? now.Year;
         var month = Month ?? now.Month;
-        var query = db.Expenses.AsNoTracking().AsQueryable();
+        var query = db.Expenses.AsNoTracking().Include(expense => expense.Account).AsQueryable();
         if (!string.IsNullOrWhiteSpace(Search))
         {
             var search = Search.Trim();

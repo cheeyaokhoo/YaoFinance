@@ -2,7 +2,7 @@
 <div asp-validation-summary="ModelOnly" class="validation"></div>
 <label asp-for="Date">Date<input asp-for="Date" type="date" /></label><span asp-validation-for="Date" class="validation"></span>
 <label asp-for="Amount">Amount (RM)<input asp-for="Amount" type="number" step="0.01" min="0.01" /></label><span asp-validation-for="Amount" class="validation"></span>
-<label asp-for="Type">Type<select asp-for="Type"><option>Expense</option><option>Income</option></select></label>
+<input asp-for="Type" type="hidden" value="Expense" />
 <label asp-for="Category">Category<input asp-for="Category" list="categories" /><datalist id="categories"><option>Food</option><option>Transport</option><option>Shopping</option><option>Entertainment</option><option>Bills</option><option>Other</option></datalist></label><span asp-validation-for="Category" class="validation"></span>
 <label asp-for="SubCategory">Subcategory<input asp-for="SubCategory" /></label><label asp-for="Merchant">Merchant<input asp-for="Merchant" /></label>
-<label asp-for="PaymentMethod">Payment method<input asp-for="PaymentMethod" placeholder="Cash, TNG, card…" /></label><label asp-for="Description">Description<textarea asp-for="Description" rows="3"></textarea></label>
+<label asp-for="AccountId">Account<select asp-for="AccountId"><option value="">Select account</option>@foreach (var account in (IEnumerable<Iris_project.Models.Account>)ViewData["Accounts"]!){<option value="@account.Id">@account.Name</option>}</select></label><label asp-for="Description">Description<textarea asp-for="Description" rows="3"></textarea></label>

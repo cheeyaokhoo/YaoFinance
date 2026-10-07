@@ -1,0 +1,26 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Iris_project.Models;
+
+public class Account
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required, StringLength(40)]
+    public string Type { get; set; } = "Bank";
+
+    [Range(typeof(decimal), "-999999999.99", "999999999.99")]
+    public decimal CurrentBalance { get; set; }
+
+    [StringLength(100)]
+    public string? Institution { get; set; }
+
+    [StringLength(1000)]
+    public string? Notes { get; set; }
+
+    public ICollection<Expense> Expenses { get; set; } = new List<Expense>();
+    public ICollection<Income> IncomeEntries { get; set; } = new List<Income>();
+}

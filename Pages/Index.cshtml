@@ -1,2 +1,53 @@
 @page "/"
 @model Iris_project.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">FINANCIAL OVERVIEW</p><h1>Dashboard</h1><p class="muted">@Model.Summary.Month.ToString("MMMM yyyy")</p></div>
+    <a class="button primary" asp-page="/Expenses/Create">Add expense</a>
+</section>
+<section class="summary-grid" aria-label="Monthly cash flow">
+    <article class="summary-card"><span>Monthly income</span><strong>RM @Model.Summary.MonthlyIncome.ToString("N2")</strong></article>
+    <article class="summary-card"><span>Monthly expenses</span><strong>RM @Model.Summary.MonthlyExpenses.ToString("N2")</strong></article>
+    <article class="summary-card"><span>Remaining cash flow</span><strong>RM @Model.Summary.RemainingCashFlow.ToString("N2")</strong></article>
+</section>
+<section class="summary-grid wealth-grid" aria-label="Financial position">
+    <article class="summary-card"><span>Total assets</span><strong>RM @Model.Summary.TotalAssets.ToString("N2")</strong><small>Accounts, assets and investments</small></article>
+    <article class="summary-card"><span>Total liabilities</span><strong>RM @Model.Summary.TotalLiabilities.ToString("N2")</strong></article>
+    <article class="summary-card accent"><span>Net worth</span><strong>RM @Model.Summary.NetWorth.ToString("N2")</strong></article>
+</section>
+<div class="dashboard-columns">
+    <section class="panel">
+        <div class="panel-heading"><div><h2>Expense breakdown</h2><p class="muted">By category this month</p></div><a asp-page="/Expenses/Index">All expenses</a></div>
+        @if (Model.Summary.ExpenseBreakdown.Count == 0)
+        {
+            <p class="empty-state">No expenses recorded for this month.</p>
+        }
+        else
+        {
+            <ul class="category-list">
+                @foreach (var item in Model.Summary.ExpenseBreakdown)
+                {
+                    <li><span>@item.Category</span><strong>RM @item.Amount.ToString("N2")</strong></li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="panel">
+        <div class="panel-heading"><div><h2>Recent transactions</h2><p class="muted">Income and expenses</p></div><a asp-page="/Expenses/Index">View expenses</a></div>
+        @if (Model.Summary.RecentTransactions.Count == 0)
+        {
+            <p class="empty-state">Your income and expenses will appear here.</p>
+        }
+        else
+        {
+            <ul class="transaction-list">
+                @foreach (var item in Model.Summary.RecentTransactions)
+                {
+                    <li><div><strong>@item.Title</strong><small>@item.Kind · @item.Date.ToString("dd MMM")@(string.IsNullOrWhiteSpace(item.Detail) ? "" : $" · {item.Detail}")</small></div><strong class="@(item.Amount < 0 ? "amount-out" : "amount-in")">@(item.Amount < 0 ? "−" : "+")RM @Math.Abs(item.Amount).ToString("N2")</strong></li>
+                }
+            </ul>
+        }
+    </section>
+</div>
