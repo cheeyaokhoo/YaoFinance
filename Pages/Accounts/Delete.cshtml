@@ -1,4 +1,6 @@
 @page "{id:int}"
 @model Iris_project.Pages.Accounts.DeleteModel
 @{ ViewData["Title"] = "Delete account"; }
-<h1>Delete account</h1><div asp-validation-summary="ModelOnly" class="validation"></div><p>Delete this account?</p><section class="summary"><strong>@Model.Account.Name</strong><span>@Model.Account.Type · @(Model.Account.Institution ?? "No institution")</span></section><form method="post"><button class="button danger">Delete account</button><a asp-page="Index" class="cancel">Cancel</a></form>
+<h1>Delete account</h1><div asp-validation-summary="ModelOnly" class="validation"></div><section class="summary"><strong>@Model.Account.Name</strong><span>@Model.Account.Type · @(Model.Account.Institution ?? "No institution")</span></section>
+@if (Model.HasTransactions) { <p>This account has transaction history. Archive it to keep the account and its history available.</p><form method="post" asp-page-handler="Archive"><button class="button">Archive account</button><a asp-page="Details" asp-route-id="@Model.Account.Id" class="cancel">Cancel</a></form> }
+else { <p>Delete this unused account?</p><form method="post"><button class="button danger">Delete account</button><a asp-page="Index" class="cancel">Cancel</a></form> }

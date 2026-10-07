@@ -1,0 +1,16 @@
+@page
+@model Iris_project.Pages.Transactions.IndexModel
+@{ ViewData["Title"] = "Transactions"; }
+<div class="page-heading"><div><p class="eyebrow">MONEY MOVEMENT</p><h1>Transactions</h1></div><details class="quick-add"><summary>＋ Add</summary><div><a asp-page="/Expenses/Create">Expense</a><a asp-page="/Income/Create">Income</a><a asp-page="/Transfers/Create">Transfer</a></div></details></div>
+<form method="get" class="filters">
+    <input type="search" name="Search" value="@Model.Search" placeholder="Search transactions" aria-label="Search transactions" />
+    <select name="Type" aria-label="Transaction type"><option value="">All types</option><option value="Expense" selected="@(Model.Type=="Expense")">Expense</option><option value="Income" selected="@(Model.Type=="Income")">Income</option><option value="Transfer" selected="@(Model.Type=="Transfer")">Transfer</option></select>
+    <select name="AccountId" aria-label="Account"><option value="">All accounts</option>@foreach(var account in Model.Accounts){<option value="@account.Id" selected="@(Model.AccountId==account.Id)">@account.Name@(account.IsActive?"":" (Archived)")</option>}</select>
+    <label>From<input type="date" name="From" value="@Model.From?.ToString("yyyy-MM-dd")" /></label><label>To<input type="date" name="To" value="@Model.To?.ToString("yyyy-MM-dd")" /></label>
+    <button class="button button-light">Filter</button><a asp-page="Index" class="clear-filter">Clear</a>
+</form>
+<div asp-validation-summary="ModelOnly" class="validation"></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Account</th><th>Category</th><th>Amount</th></tr></thead><tbody>
+@if(Model.Items.Count==0){<tr><td colspan="6" class="empty">No transactions match these filters.</td></tr>}
+@foreach(var item in Model.Items){<tr class="transaction-@item.Type.ToLowerInvariant()"><td data-label="Date">@item.Date.ToString("dd MMM yyyy")</td><td data-label="Type"><span class="transaction-badge @item.Type.ToLowerInvariant()">@item.Type</span></td><td data-label="Description">@item.Description</td><td data-label="Account">@item.Account</td><td data-label="Category">@(item.Category??"—")</td><td data-label="Amount" class="amount @(item.Type=="Expense"?"amount-out":"amount-in")">@(item.Type=="Expense"?"−":item.Type=="Income"?"+":"")RM @item.Amount.ToString("N2")</td></tr>}
+</tbody></table></div>

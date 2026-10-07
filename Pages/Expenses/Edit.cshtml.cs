@@ -20,10 +20,10 @@ public class EditModel(FinanceDbContext db) : PageModel
     public async Task<IActionResult> OnPostAsync(int id)
     {
         if (id != Expense.Id) return BadRequest();
-        if (!await db.Accounts.AnyAsync(account => account.Id == Expense.AccountId)) ModelState.AddModelError("Expense.AccountId", "Select an account.");
-        if (!ModelState.IsValid) { await LoadAccountsAsync(); return Page(); }
         var existing = await db.Expenses.FindAsync(id);
         if (existing is null) return NotFound();
+        if (!await db.Accounts.AnyAsync(account => account.Id == Expense.AccountId && (account.IsActive || account.Id == existing.AccountId))) ModelState.AddModelError("Expense.AccountId", "Select an active account.");
+        if (!ModelState.IsValid) { await LoadAccountsAsync(); return Page(); }
         existing.Date = Expense.Date;
         existing.Amount = Expense.Amount;
         existing.Type = Expense.Type;
@@ -36,5 +36,5 @@ public class EditModel(FinanceDbContext db) : PageModel
         return RedirectToPage("Index");
     }
 
-    private async Task LoadAccountsAsync() => ViewData["Accounts"] = await db.Accounts.AsNoTracking().OrderBy(account => account.Name).ToListAsync();
+    private async Task LoadAccountsAsync() => ViewData["Accounts"] = await db.Accounts.AsNoTracking().Where(account => account.IsActive || account.Id == Expense.AccountId).OrderBy(account => account.Name).ToListAsync();
 }

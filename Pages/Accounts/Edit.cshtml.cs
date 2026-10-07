@@ -23,7 +23,7 @@ public class EditModel(FinanceDbContext db) : PageModel
         if (!ModelState.IsValid) return Page();
         var item = await db.Accounts.FindAsync(id);
         if (item is null) return NotFound();
-        item.Name = Account.Name; item.Type = Account.Type; item.StartingBalance = Account.StartingBalance; item.BalanceAdjustment = Account.BalanceAdjustment; item.Institution = Account.Institution; item.Notes = Account.Notes;
+        item.Name = Account.Name; item.Type = Account.Type; item.StartingBalance = Account.StartingBalance; item.BalanceAdjustment = Account.BalanceAdjustment; item.Institution = Account.Institution; item.Notes = Account.Notes; item.IsActive = Account.IsActive;
         await db.SaveChangesAsync();
         return RedirectToPage("Index");
     }

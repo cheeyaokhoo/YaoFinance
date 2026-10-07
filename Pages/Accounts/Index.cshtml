@@ -2,7 +2,11 @@
 @model Iris_project.Pages.Accounts.IndexModel
 @{ ViewData["Title"] = "Accounts"; }
 <div class="page-heading"><div><p class="eyebrow">CASH AND BANKING</p><h1>Accounts</h1></div><a class="button" asp-page="Create">＋ Add account</a></div>
-<div class="table-wrap"><table><thead><tr><th>Account</th><th>Type</th><th>Institution</th><th>Current balance</th><th></th></tr></thead><tbody>
-@if (Model.Accounts.Count == 0) { <tr><td colspan="5" class="empty">No accounts yet.</td></tr> }
-@foreach (var row in Model.Accounts) { <tr><td>@row.Account.Name</td><td>@row.Account.Type</td><td>@(row.Account.Institution ?? "—")</td><td class="amount">RM @row.CurrentBalance.ToString("N2")</td><td class="actions"><a asp-page="Edit" asp-route-id="@row.Account.Id">Edit</a><a asp-page="Delete" asp-route-id="@row.Account.Id">Delete</a></td></tr> }
-</tbody></table></div>
+<section class="panel"><h2>Active accounts</h2><div class="table-wrap"><table><thead><tr><th>Account</th><th>Type</th><th>Institution</th><th>Current balance</th><th></th></tr></thead><tbody>
+@if (!Model.Accounts.Any(item => item.Account.IsActive)) { <tr><td colspan="5" class="empty">No active accounts.</td></tr> }
+@foreach (var row in Model.Accounts.Where(item => item.Account.IsActive)) { <tr><td>@row.Account.Name</td><td>@row.Account.Type</td><td>@(row.Account.Institution ?? "—")</td><td class="amount">RM @row.CurrentBalance.ToString("N2")</td><td class="actions"><a asp-page="Details" asp-route-id="@row.Account.Id">Details</a><a asp-page="Edit" asp-route-id="@row.Account.Id">Edit</a><a asp-page="Delete" asp-route-id="@row.Account.Id">Delete</a></td></tr> }
+</tbody></table></div></section>
+<section class="panel"><h2>Archived accounts</h2><div class="table-wrap"><table><thead><tr><th>Account</th><th>Type</th><th>Institution</th><th>Current balance</th><th></th></tr></thead><tbody>
+@if (!Model.Accounts.Any(item => !item.Account.IsActive)) { <tr><td colspan="5" class="empty">No archived accounts.</td></tr> }
+@foreach (var row in Model.Accounts.Where(item => !item.Account.IsActive)) { <tr><td>@row.Account.Name</td><td>@row.Account.Type</td><td>@(row.Account.Institution ?? "—")</td><td class="amount">RM @row.CurrentBalance.ToString("N2")</td><td class="actions"><a asp-page="Details" asp-route-id="@row.Account.Id">History</a><a asp-page="Edit" asp-route-id="@row.Account.Id">Restore / edit</a></td></tr> }
+</tbody></table></div></section>

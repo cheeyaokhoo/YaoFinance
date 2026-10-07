@@ -1,0 +1,13 @@
+@page
+@model Iris_project.Pages.Transfers.CreateModel
+@{ ViewData["Title"] = "Transfer"; }
+<div class="page-heading"><div><p class="eyebrow">MOVE BETWEEN YOUR ACCOUNTS</p><h1>Transfer</h1></div></div>
+<p class="muted">Transfers change account balances but are not counted as income or expenses.</p>
+<form method="post" class="expense-form"><div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label>Date<input asp-for="Transfer.Date" type="date" /></label><span asp-validation-for="Transfer.Date" class="validation"></span>
+    <label>Amount (RM)<input asp-for="Transfer.Amount" type="number" min="0.01" step="0.01" /></label><span asp-validation-for="Transfer.Amount" class="validation"></span>
+    <label>From account<select asp-for="Transfer.FromAccountId" required><option value="">Select account</option>@foreach(var account in (IEnumerable<Account>)ViewData["Accounts"]!){<option value="@account.Id">@account.Name</option>}</select></label><span asp-validation-for="Transfer.FromAccountId" class="validation"></span>
+    <label>To account<select asp-for="Transfer.ToAccountId" required><option value="">Select account</option>@foreach(var account in (IEnumerable<Account>)ViewData["Accounts"]!){<option value="@account.Id">@account.Name</option>}</select></label><span asp-validation-for="Transfer.ToAccountId" class="validation"></span>
+    <label>Description / note<textarea asp-for="Transfer.Description" rows="3"></textarea></label>
+    <button class="button">Save transfer</button><a asp-page="/Transactions/Index" class="cancel">Cancel</a>
+</form>

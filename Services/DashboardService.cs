@@ -18,11 +18,12 @@ public class DashboardSummary
     public decimal TotalAssets => AccountBalances + OtherAssets;
     public decimal TotalLiabilities { get; init; }
     public decimal NetWorth => TotalAssets + TotalInvestments - TotalLiabilities;
+    public IReadOnlyList<AccountBalance> ActiveAccounts { get; init; } = [];
     public IReadOnlyList<DashboardCategoryTotal> ExpenseBreakdown { get; init; } = [];
     public IReadOnlyList<DashboardTransaction> RecentTransactions { get; init; } = [];
 }
 
-public class DashboardService(FinanceDbContext db, AccountBalanceService accountBalanceService)
+public class DashboardService(FinanceDbContext db, AccountBalanceService accountBalanceService, TransactionQueryService transactions)
 {
     public async Task<DashboardSummary> GetSummaryAsync(DateTime month, CancellationToken cancellationToken = default)
     {
@@ -46,15 +47,11 @@ public class DashboardService(FinanceDbContext db, AccountBalanceService account
             .Select(item => new DashboardCategoryTotal(item.Category, item.Amount))
             .ToList();
 
-        var incomeItems = await db.IncomeEntries.AsNoTracking()
-            .Select(item => new DashboardTransaction("Income", item.Date, item.Source, item.Account == null ? null : item.Account.Name, item.Amount))
-            .ToListAsync(cancellationToken);
-        var expenseItems = await db.Expenses.AsNoTracking()
-            .Where(item => item.Type == "Expense")
-            .Select(item => new DashboardTransaction("Expense", item.Date, item.Merchant ?? item.Category, item.Account == null ? item.Category : item.Account.Name, -item.Amount))
-            .ToListAsync(cancellationToken);
+        var recentTransactions = await transactions.GetTransactionsAsync(take: 8, cancellationToken: cancellationToken);
 
-        var accountBalances = (await accountBalanceService.GetBalancesAsync(cancellationToken)).Sum(item => item.CurrentBalance);
+        var allAccounts = await accountBalanceService.GetBalancesAsync(cancellationToken);
+        var accountBalances = allAccounts.Sum(item => item.CurrentBalance);
+        var activeAccounts = allAccounts.Where(item => item.Account.IsActive).ToList();
         var otherAssets = await db.Assets.AsNoTracking().SumAsync(item => (decimal?)item.CurrentValue, cancellationToken) ?? 0;
         var totalInvestments = await db.Investments.AsNoTracking().SumAsync(item => (decimal?)item.CurrentValue, cancellationToken) ?? 0;
         var totalLiabilities = await db.Liabilities.AsNoTracking().SumAsync(item => (decimal?)item.CurrentBalance, cancellationToken) ?? 0;
@@ -68,11 +65,12 @@ public class DashboardService(FinanceDbContext db, AccountBalanceService account
             OtherAssets = otherAssets,
             TotalInvestments = totalInvestments,
             TotalLiabilities = totalLiabilities,
+            ActiveAccounts = activeAccounts,
             ExpenseBreakdown = breakdown,
-            RecentTransactions = incomeItems.Concat(expenseItems)
-                .OrderByDescending(item => item.Date)
-                .Take(8)
-                .ToList()
+            RecentTransactions = recentTransactions.Select(item => new DashboardTransaction(
+                item.Type, item.Date, item.Type == "Transfer" ? item.Account : item.Description,
+                item.Type == "Transfer" ? item.Description : item.Account,
+                item.Type == "Expense" ? -item.Amount : item.Amount)).ToList()
         };
     }
 }

@@ -7,7 +7,7 @@
     <label>Date<input asp-for="Income.Date" type="date" /></label><span asp-validation-for="Income.Date" class="validation"></span>
     <label>Source<input asp-for="Income.Source" placeholder="Salary, Parents, Other" /></label><span asp-validation-for="Income.Source" class="validation"></span>
     <label>Amount (RM)<input asp-for="Income.Amount" type="number" min="0.01" step="0.01" /></label><span asp-validation-for="Income.Amount" class="validation"></span>
-    <label>Account<select asp-for="Income.AccountId" required><option value="">Select account</option>@foreach (var account in (IEnumerable<Account>)ViewData["Accounts"]!){<option value="@account.Id">@account.Name</option>}</select></label><span asp-validation-for="Income.AccountId" class="validation"></span>
+    <label>Account<select asp-for="Income.AccountId" required><option value="">Select account</option>@foreach (var account in (IEnumerable<Account>)ViewData["Accounts"]!){<option value="@account.Id">@account.Name@(account.IsActive?"":" (Archived)")</option>}</select></label><span asp-validation-for="Income.AccountId" class="validation"></span>
     <label>Description<textarea asp-for="Income.Description" rows="3"></textarea></label>
     <button class="button">Save income</button><a asp-page="Index" class="cancel">Cancel</a>
 </form>

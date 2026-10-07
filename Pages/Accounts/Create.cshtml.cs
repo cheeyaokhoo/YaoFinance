@@ -14,6 +14,7 @@ public class CreateModel(FinanceDbContext db) : PageModel
     {
         if (await db.Accounts.AnyAsync(item => item.Name == Account.Name)) ModelState.AddModelError("Account.Name", "An account with this name already exists.");
         if (!ModelState.IsValid) return Page();
+        Account.IsActive = true;
         db.Accounts.Add(Account);
         await db.SaveChangesAsync();
         return RedirectToPage("Index");

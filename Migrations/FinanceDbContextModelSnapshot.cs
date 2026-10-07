@@ -30,6 +30,9 @@ namespace Iris_project.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -308,6 +311,45 @@ namespace Iris_project.Migrations
                     b.ToTable("SavingsPlans");
                 });
 
+            modelBuilder.Entity("Iris_project.Models.Transfer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FromAccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToAccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromAccountId");
+
+                    b.HasIndex("ToAccountId");
+
+                    b.ToTable("Transfers", t =>
+                        {
+                            t.HasCheckConstraint("CK_Transfers_DifferentAccounts", "FromAccountId <> ToAccountId");
+
+                            t.HasCheckConstraint("CK_Transfers_PositiveAmount", "Amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("Iris_project.Models.Expense", b =>
                 {
                     b.HasOne("Iris_project.Models.Account", "Account")
@@ -330,11 +372,34 @@ namespace Iris_project.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("Iris_project.Models.Transfer", b =>
+                {
+                    b.HasOne("Iris_project.Models.Account", "FromAccount")
+                        .WithMany("TransfersFrom")
+                        .HasForeignKey("FromAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Iris_project.Models.Account", "ToAccount")
+                        .WithMany("TransfersTo")
+                        .HasForeignKey("ToAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FromAccount");
+
+                    b.Navigation("ToAccount");
+                });
+
             modelBuilder.Entity("Iris_project.Models.Account", b =>
                 {
                     b.Navigation("Expenses");
 
                     b.Navigation("IncomeEntries");
+
+                    b.Navigation("TransfersFrom");
+
+                    b.Navigation("TransfersTo");
                 });
 #pragma warning restore 612, 618
         }

@@ -20,13 +20,23 @@ public class AccountBalanceService(FinanceDbContext db)
             .GroupBy(expense => expense.AccountId)
             .Select(group => new { AccountId = group.Key, Total = group.Sum(expense => expense.Amount) })
             .ToDictionaryAsync(group => group.AccountId, group => group.Total, cancellationToken);
+        var transfersInByAccount = await db.Transfers.AsNoTracking()
+            .GroupBy(transfer => transfer.ToAccountId)
+            .Select(group => new { AccountId = group.Key, Total = group.Sum(transfer => transfer.Amount) })
+            .ToDictionaryAsync(group => group.AccountId, group => group.Total, cancellationToken);
+        var transfersOutByAccount = await db.Transfers.AsNoTracking()
+            .GroupBy(transfer => transfer.FromAccountId)
+            .Select(group => new { AccountId = group.Key, Total = group.Sum(transfer => transfer.Amount) })
+            .ToDictionaryAsync(group => group.AccountId, group => group.Total, cancellationToken);
 
         return accounts.Select(account => new AccountBalance(
             account,
             account.StartingBalance
             + account.BalanceAdjustment
             + incomeByAccount.GetValueOrDefault(account.Id)
-            - expensesByAccount.GetValueOrDefault(account.Id)))
+            - expensesByAccount.GetValueOrDefault(account.Id)
+            + transfersInByAccount.GetValueOrDefault(account.Id)
+            - transfersOutByAccount.GetValueOrDefault(account.Id)))
             .ToList();
     }
 }

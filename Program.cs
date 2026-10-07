@@ -13,6 +13,7 @@ builder.Services.AddDbContext<Iris_project.Data.FinanceDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("FinanceDatabase")));
 builder.Services.AddScoped<Iris_project.Services.DashboardService>();
 builder.Services.AddScoped<Iris_project.Services.AccountBalanceService>();
+builder.Services.AddScoped<Iris_project.Services.TransactionQueryService>();
 
 var app = builder.Build();
 app.UseStaticFiles();

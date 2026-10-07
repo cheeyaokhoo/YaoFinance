@@ -12,6 +12,8 @@ public class Account
     [Required, StringLength(40)]
     public string Type { get; set; } = "Bank";
 
+    public bool IsActive { get; set; } = true;
+
     [Range(typeof(decimal), "0", "999999999.99")]
     public decimal StartingBalance { get; set; }
 
@@ -27,4 +29,6 @@ public class Account
 
     public ICollection<Expense> Expenses { get; set; } = new List<Expense>();
     public ICollection<Income> IncomeEntries { get; set; } = new List<Income>();
+    public ICollection<Transfer> TransfersFrom { get; set; } = new List<Transfer>();
+    public ICollection<Transfer> TransfersTo { get; set; } = new List<Transfer>();
 }

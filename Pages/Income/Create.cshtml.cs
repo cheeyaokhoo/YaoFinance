@@ -12,11 +12,11 @@ public class CreateModel(FinanceDbContext db) : PageModel
     public async Task OnGetAsync() => await LoadAccountsAsync();
     public async Task<IActionResult> OnPostAsync()
     {
-        if (!await db.Accounts.AnyAsync(account => account.Id == Income.AccountId)) ModelState.AddModelError("Income.AccountId", "Select an account.");
+        if (!await db.Accounts.AnyAsync(account => account.Id == Income.AccountId && account.IsActive)) ModelState.AddModelError("Income.AccountId", "Select an active account.");
         if (!ModelState.IsValid) { await LoadAccountsAsync(); return Page(); }
         db.IncomeEntries.Add(Income);
         await db.SaveChangesAsync();
         return RedirectToPage("Index");
     }
-    private async Task LoadAccountsAsync() => ViewData["Accounts"] = await db.Accounts.AsNoTracking().OrderBy(account => account.Name).ToListAsync();
+    private async Task LoadAccountsAsync() => ViewData["Accounts"] = await db.Accounts.AsNoTracking().Where(account => account.IsActive).OrderBy(account => account.Name).ToListAsync();
 }

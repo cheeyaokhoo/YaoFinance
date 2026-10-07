@@ -13,6 +13,7 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
     public DbSet<Investment> Investments => Set<Investment>();
     public DbSet<Liability> Liabilities => Set<Liability>();
     public DbSet<SavingsPlan> SavingsPlans => Set<SavingsPlan>();
+    public DbSet<Transfer> Transfers => Set<Transfer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,24 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
             .WithMany(account => account.IncomeEntries)
             .HasForeignKey(income => income.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Transfer>()
+            .HasOne(transfer => transfer.FromAccount)
+            .WithMany(account => account.TransfersFrom)
+            .HasForeignKey(transfer => transfer.FromAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Transfer>()
+            .HasOne(transfer => transfer.ToAccount)
+            .WithMany(account => account.TransfersTo)
+            .HasForeignKey(transfer => transfer.ToAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Transfer>().ToTable(table =>
+        {
+            table.HasCheckConstraint("CK_Transfers_DifferentAccounts", "FromAccountId <> ToAccountId");
+            table.HasCheckConstraint("CK_Transfers_PositiveAmount", "Amount > 0");
+        });
 
         modelBuilder.Entity<Account>()
             .HasIndex(account => account.Name)
