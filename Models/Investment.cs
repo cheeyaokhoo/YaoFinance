@@ -9,9 +9,6 @@ public class Investment
     [Required, StringLength(150)]
     public string Name { get; set; } = string.Empty;
 
-    [Required, StringLength(80)]
-    public string Type { get; set; } = "Fund";
-
     [Range(typeof(decimal), "0", "999999999.99")]
     public decimal CurrentValue { get; set; }
 

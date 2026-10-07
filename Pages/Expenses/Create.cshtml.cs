@@ -12,6 +12,7 @@ public class CreateModel(FinanceDbContext db) : PageModel
     public async Task OnGetAsync() => await LoadAccountsAsync();
     public async Task<IActionResult> OnPostAsync()
     {
+        if (!await db.Accounts.AnyAsync(account => account.Id == Expense.AccountId)) ModelState.AddModelError("Expense.AccountId", "Select an account.");
         if (!ModelState.IsValid) { await LoadAccountsAsync(); return Page(); }
         Expense.Type = "Expense";
         db.Expenses.Add(Expense);

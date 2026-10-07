@@ -12,14 +12,17 @@ public class DashboardSummary
     public decimal MonthlyIncome { get; init; }
     public decimal MonthlyExpenses { get; init; }
     public decimal RemainingCashFlow => MonthlyIncome - MonthlyExpenses;
-    public decimal TotalAssets { get; init; }
+    public decimal AccountBalances { get; init; }
+    public decimal OtherAssets { get; init; }
+    public decimal TotalInvestments { get; init; }
+    public decimal TotalAssets => AccountBalances + OtherAssets;
     public decimal TotalLiabilities { get; init; }
-    public decimal NetWorth => TotalAssets - TotalLiabilities;
+    public decimal NetWorth => TotalAssets + TotalInvestments - TotalLiabilities;
     public IReadOnlyList<DashboardCategoryTotal> ExpenseBreakdown { get; init; } = [];
     public IReadOnlyList<DashboardTransaction> RecentTransactions { get; init; } = [];
 }
 
-public class DashboardService(FinanceDbContext db)
+public class DashboardService(FinanceDbContext db, AccountBalanceService accountBalanceService)
 {
     public async Task<DashboardSummary> GetSummaryAsync(DateTime month, CancellationToken cancellationToken = default)
     {
@@ -51,8 +54,8 @@ public class DashboardService(FinanceDbContext db)
             .Select(item => new DashboardTransaction("Expense", item.Date, item.Merchant ?? item.Category, item.Account == null ? item.Category : item.Account.Name, -item.Amount))
             .ToListAsync(cancellationToken);
 
-        var totalAccounts = await db.Accounts.AsNoTracking().SumAsync(item => (decimal?)item.CurrentBalance, cancellationToken) ?? 0;
-        var totalAssets = await db.Assets.AsNoTracking().SumAsync(item => (decimal?)item.CurrentValue, cancellationToken) ?? 0;
+        var accountBalances = (await accountBalanceService.GetBalancesAsync(cancellationToken)).Sum(item => item.CurrentBalance);
+        var otherAssets = await db.Assets.AsNoTracking().SumAsync(item => (decimal?)item.CurrentValue, cancellationToken) ?? 0;
         var totalInvestments = await db.Investments.AsNoTracking().SumAsync(item => (decimal?)item.CurrentValue, cancellationToken) ?? 0;
         var totalLiabilities = await db.Liabilities.AsNoTracking().SumAsync(item => (decimal?)item.CurrentBalance, cancellationToken) ?? 0;
 
@@ -61,7 +64,9 @@ public class DashboardService(FinanceDbContext db)
             Month = start,
             MonthlyIncome = income,
             MonthlyExpenses = expenses,
-            TotalAssets = totalAccounts + totalAssets + totalInvestments,
+            AccountBalances = accountBalances,
+            OtherAssets = otherAssets,
+            TotalInvestments = totalInvestments,
             TotalLiabilities = totalLiabilities,
             ExpenseBreakdown = breakdown,
             RecentTransactions = incomeItems.Concat(expenseItems)

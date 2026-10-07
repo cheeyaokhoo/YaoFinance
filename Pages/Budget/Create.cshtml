@@ -1,0 +1,9 @@
+@page
+@model Iris_project.Pages.Budget.CreateModel
+@{ ViewData["Title"] = "Add budget"; }
+<h1>Add category budget</h1><form method="post" class="expense-form"><div asp-validation-summary="ModelOnly" class="validation"></div>
+<label>Month<input asp-for="Budget.Month" type="number" min="1" max="12" /></label><span asp-validation-for="Budget.Month" class="validation"></span>
+<label>Year<input asp-for="Budget.Year" type="number" min="2000" max="9999" /></label><span asp-validation-for="Budget.Year" class="validation"></span>
+<label>Category<input asp-for="Budget.Category" /></label><span asp-validation-for="Budget.Category" class="validation"></span>
+<label>Planned amount (RM)<input asp-for="Budget.PlannedAmount" type="number" min="0" step="0.01" /></label><span asp-validation-for="Budget.PlannedAmount" class="validation"></span>
+<button class="button">Save budget</button><a asp-page="Index" class="cancel">Cancel</a></form>

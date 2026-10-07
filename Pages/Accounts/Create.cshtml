@@ -1,0 +1,11 @@
+@page
+@model Iris_project.Pages.Accounts.CreateModel
+@{ ViewData["Title"] = "Add account"; }
+<h1>Add account</h1><form method="post" class="expense-form">
+<div asp-validation-summary="ModelOnly" class="validation"></div>
+<label>Name<input asp-for="Account.Name" /></label><span asp-validation-for="Account.Name" class="validation"></span>
+<label>Type<select asp-for="Account.Type"><option>Bank</option><option>EWallet</option><option>Cash</option><option>Other</option></select></label>
+<label>Starting balance (RM)<input asp-for="Account.StartingBalance" type="number" min="0" step="0.01" /></label><span asp-validation-for="Account.StartingBalance" class="validation"></span>
+<label>Balance adjustment (RM)<input asp-for="Account.BalanceAdjustment" type="number" step="0.01" /><small>Use a positive or negative adjustment for a correction.</small></label><span asp-validation-for="Account.BalanceAdjustment" class="validation"></span>
+<label>Institution<input asp-for="Account.Institution" /></label><label>Notes<textarea asp-for="Account.Notes" rows="3"></textarea></label>
+<button class="button">Save account</button><a asp-page="Index" class="cancel">Cancel</a></form>

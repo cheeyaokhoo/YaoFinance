@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.Investments.DeleteModel
+@{ ViewData["Title"] = "Delete investment"; }
+<h1>Delete investment</h1><p>Delete this investment?</p><section class="summary"><strong>@Model.Investment.Name</strong><span>@(Model.Investment.Institution??"No institution")</span><strong>RM @Model.Investment.CurrentValue.ToString("N2")</strong></section><form method="post"><button class="button danger">Delete investment</button><a asp-page="Index" class="cancel">Cancel</a></form>

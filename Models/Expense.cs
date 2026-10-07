@@ -11,7 +11,7 @@ public class Expense
     [Required, StringLength(100)] public string Category { get; set; } = string.Empty;
     [StringLength(100)] public string? SubCategory { get; set; }
     [StringLength(200)] public string? Merchant { get; set; }
-    public int? AccountId { get; set; }
+    [Required] public int AccountId { get; set; }
     public Account? Account { get; set; }
     [StringLength(1000)] public string? Description { get; set; }
     public string? ReceiptImagePath { get; set; }

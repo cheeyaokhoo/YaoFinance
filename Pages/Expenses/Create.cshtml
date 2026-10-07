@@ -1,4 +1,4 @@
 @page
 @model Iris_project.Pages.Expenses.CreateModel
 @{ ViewData["Title"] = "Add expense"; }
-<h1>Add expense</h1><form method="post" class="expense-form"><partial name="_ExpenseForm" model="Model.Expense" /><button class="button">Save expense</button><a asp-page="Index" class="cancel">Cancel</a></form>
+<h1>Add expense</h1><form method="post" class="expense-form"><partial name="_ExpenseForm" for="Expense" /><button class="button">Save expense</button><a asp-page="Index" class="cancel">Cancel</a></form>

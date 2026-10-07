@@ -1,0 +1,13 @@
+@page
+@model Iris_project.Pages.NetWorth.IndexModel
+@{ ViewData["Title"] = "Net Worth"; }
+<div class="page-heading"><div><p class="eyebrow">FINANCIAL POSITION</p><h1>Net Worth</h1></div></div>
+<section class="summary-grid wealth-grid">
+    <article class="summary-card"><span>Accounts</span><strong>RM @Model.TotalAccountBalances.ToString("N2")</strong></article>
+    <article class="summary-card"><span>Other assets</span><strong>RM @Model.OtherAssets.ToString("N2")</strong></article>
+    <article class="summary-card"><span>Investments</span><strong>RM @Model.Investments.ToString("N2")</strong></article>
+    <article class="summary-card"><span>Liabilities</span><strong>RM @Model.Liabilities.ToString("N2")</strong></article>
+    <article class="summary-card accent"><span>Net worth</span><strong>RM @Model.NetWorth.ToString("N2")</strong></article>
+</section>
+<section class="panel"><div class="panel-heading"><div><h2>Account balances</h2><p class="muted">Starting balance + adjustments + income − expenses</p></div><a asp-page="/Accounts/Index">Manage accounts</a></div>
+<div class="table-wrap"><table><thead><tr><th>Account</th><th>Institution</th><th>Current balance</th></tr></thead><tbody>@if(Model.Accounts.Count==0){<tr><td colspan="3" class="empty">No accounts yet.</td></tr>}@foreach(var row in Model.Accounts){<tr><td>@row.Account.Name</td><td>@(row.Account.Institution??"—")</td><td>RM @row.CurrentBalance.ToString("N2")</td></tr>}</tbody></table></div></section>

@@ -1,0 +1,5 @@
+@page
+@model Iris_project.Pages.Liabilities.IndexModel
+@{ ViewData["Title"] = "Liabilities"; }
+<div class="page-heading"><div><p class="eyebrow">FINANCIAL POSITION</p><h1>Liabilities</h1></div><a class="button" asp-page="Create">＋ Add liability</a></div><section class="summary"><span>Total liabilities</span><strong>RM @Model.Total.ToString("N2")</strong></section>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Institution</th><th>Balance</th><th></th></tr></thead><tbody>@if(Model.Items.Count==0){<tr><td colspan="5" class="empty">No liabilities yet.</td></tr>}@foreach(var item in Model.Items){<tr><td>@item.Name</td><td>@item.Type</td><td>@(item.Institution??"—")</td><td>RM @item.CurrentBalance.ToString("N2")</td><td class="actions"><a asp-page="Edit" asp-route-id="@item.Id">Edit</a><a asp-page="Delete" asp-route-id="@item.Id">Delete</a></td></tr>}</tbody></table></div>

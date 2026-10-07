@@ -15,7 +15,7 @@ public class Income
     [Range(typeof(decimal), "0.01", "999999999.99")]
     public decimal Amount { get; set; }
 
-    public int? AccountId { get; set; }
+    [Required] public int AccountId { get; set; }
     public Account? Account { get; set; }
 
     [StringLength(1000)]

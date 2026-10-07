@@ -20,6 +20,7 @@ public class EditModel(FinanceDbContext db) : PageModel
     public async Task<IActionResult> OnPostAsync(int id)
     {
         if (id != Expense.Id) return BadRequest();
+        if (!await db.Accounts.AnyAsync(account => account.Id == Expense.AccountId)) ModelState.AddModelError("Expense.AccountId", "Select an account.");
         if (!ModelState.IsValid) { await LoadAccountsAsync(); return Page(); }
         var existing = await db.Expenses.FindAsync(id);
         if (existing is null) return NotFound();

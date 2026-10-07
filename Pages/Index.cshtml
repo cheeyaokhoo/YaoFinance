@@ -13,7 +13,8 @@
     <article class="summary-card"><span>Remaining cash flow</span><strong>RM @Model.Summary.RemainingCashFlow.ToString("N2")</strong></article>
 </section>
 <section class="summary-grid wealth-grid" aria-label="Financial position">
-    <article class="summary-card"><span>Total assets</span><strong>RM @Model.Summary.TotalAssets.ToString("N2")</strong><small>Accounts, assets and investments</small></article>
+    <article class="summary-card"><span>Assets</span><strong>RM @Model.Summary.TotalAssets.ToString("N2")</strong><small>Accounts and other assets</small></article>
+    <article class="summary-card"><span>Investments</span><strong>RM @Model.Summary.TotalInvestments.ToString("N2")</strong></article>
     <article class="summary-card"><span>Total liabilities</span><strong>RM @Model.Summary.TotalLiabilities.ToString("N2")</strong></article>
     <article class="summary-card accent"><span>Net worth</span><strong>RM @Model.Summary.NetWorth.ToString("N2")</strong></article>
 </section>

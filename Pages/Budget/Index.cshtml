@@ -1,0 +1,10 @@
+@page
+@model Iris_project.Pages.Budget.IndexModel
+@{ ViewData["Title"] = "Budget"; }
+<div class="page-heading"><div><p class="eyebrow">PLANNED VS ACTUAL</p><h1>Budget</h1></div><a class="button" asp-page="Create">＋ Add category budget</a></div>
+<form method="get" class="summary"><label>Month <input type="number" name="Month" min="1" max="12" value="@Model.Month" /></label><label>Year <input type="number" name="Year" min="2000" max="9999" value="@Model.Year" /></label><button class="button button-light">View</button></form>
+<p class="muted">Actual spending is calculated from expense transactions.</p>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Budget</th><th>Actual</th><th>Remaining</th><th></th></tr></thead><tbody>
+@if (Model.Rows.Count == 0) { <tr><td colspan="5" class="empty">No budgets for this month.</td></tr> }
+@foreach (var row in Model.Rows) { <tr><td>@row.Category</td><td>RM @row.PlannedAmount.ToString("N2")</td><td>RM @row.ActualAmount.ToString("N2")</td><td class="amount @(row.Remaining < 0 ? "amount-out" : "amount-in")">RM @row.Remaining.ToString("N2")</td><td class="actions"><a asp-page="Edit" asp-route-id="@row.Id">Edit</a><a asp-page="Delete" asp-route-id="@row.Id">Delete</a></td></tr> }
+</tbody></table></div>

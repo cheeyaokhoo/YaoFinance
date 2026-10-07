@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.Accounts.DeleteModel
+@{ ViewData["Title"] = "Delete account"; }
+<h1>Delete account</h1><div asp-validation-summary="ModelOnly" class="validation"></div><p>Delete this account?</p><section class="summary"><strong>@Model.Account.Name</strong><span>@Model.Account.Type · @(Model.Account.Institution ?? "No institution")</span></section><form method="post"><button class="button danger">Delete account</button><a asp-page="Index" class="cancel">Cancel</a></form>

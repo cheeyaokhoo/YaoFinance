@@ -12,8 +12,12 @@ public class Account
     [Required, StringLength(40)]
     public string Type { get; set; } = "Bank";
 
+    [Range(typeof(decimal), "0", "999999999.99")]
+    public decimal StartingBalance { get; set; }
+
+    // Signed running adjustment total for corrections that are not income or expenses.
     [Range(typeof(decimal), "-999999999.99", "999999999.99")]
-    public decimal CurrentBalance { get; set; }
+    public decimal BalanceAdjustment { get; set; }
 
     [StringLength(100)]
     public string? Institution { get; set; }

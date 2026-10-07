@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.Liabilities.EditModel
+@{ ViewData["Title"] = "Edit liability"; }
+<h1>Edit liability</h1><form method="post" class="expense-form"><input type="hidden" asp-for="Liability.Id" /><div asp-validation-summary="ModelOnly" class="validation"></div><label>Name<input asp-for="Liability.Name" /></label><span asp-validation-for="Liability.Name" class="validation"></span><label>Type<input asp-for="Liability.Type" /></label><label>Current balance (RM)<input asp-for="Liability.CurrentBalance" type="number" min="0" step="0.01" /></label><span asp-validation-for="Liability.CurrentBalance" class="validation"></span><label>Institution<input asp-for="Liability.Institution" /></label><label>Notes<textarea asp-for="Liability.Notes" rows="3"></textarea></label><button class="button">Save changes</button><a asp-page="Index" class="cancel">Cancel</a></form>

@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.Liabilities.DeleteModel
+@{ ViewData["Title"] = "Delete liability"; }
+<h1>Delete liability</h1><p>Delete this liability?</p><section class="summary"><strong>@Model.Liability.Name</strong><span>@Model.Liability.Type</span><strong>RM @Model.Liability.CurrentBalance.ToString("N2")</strong></section><form method="post"><button class="button danger">Delete liability</button><a asp-page="Index" class="cancel">Cancel</a></form>

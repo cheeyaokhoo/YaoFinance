@@ -1,4 +1,4 @@
 @page "{id:int}"
 @model Iris_project.Pages.Expenses.EditModel
 @{ ViewData["Title"] = "Edit expense"; }
-<h1>Edit expense</h1><form method="post" class="expense-form"><input type="hidden" asp-for="Expense.Id" /><partial name="_ExpenseForm" model="Model.Expense" /><button class="button">Save changes</button><a asp-page="Index" class="cancel">Cancel</a></form>
+<h1>Edit expense</h1><form method="post" class="expense-form"><input type="hidden" asp-for="Expense.Id" /><partial name="_ExpenseForm" for="Expense" /><button class="button">Save changes</button><a asp-page="Index" class="cancel">Cancel</a></form>
