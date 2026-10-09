@@ -1,4 +1,28 @@
 @page "{id:int}"
 @model Iris_project.Pages.Expenses.DeleteModel
 @{ ViewData["Title"] = "Delete expense"; }
-<h1>Delete expense</h1><p>Delete this expense record?</p><section class="summary"><strong>@Model.Expense.Merchant</strong><span>@Model.Expense.Date.ToString("dd MMM yyyy") · @Model.Expense.Category</span><strong>RM @Model.Expense.Amount.ToString("N2")</strong></section><form method="post"><button class="button danger">Delete permanently</button><a asp-page="Index" class="cancel">Cancel</a></form>
+<h1>Delete expense</h1>
+<p>Delete this expense record?</p>
+<section class="summary"><strong>@Model.Expense.Merchant</strong><span>@Model.Expense.Date.ToString("dd MMM yyyy") · @Model.Expense.Category</span><strong>RM @Model.Expense.Amount.ToString("N2")</strong></section>
+
+@if (Model.ReceiptImageUrl is not null)
+{
+    <section class="receipt-view receipt-view-danger">
+        <div class="receipt-view-heading">
+            <h2>Receipt</h2>
+            <a href="@Model.ReceiptImageUrl" target="_blank" rel="noopener">Open full size</a>
+        </div>
+        <a class="receipt-thumb" href="@Model.ReceiptImageUrl" target="_blank" rel="noopener">
+            <img src="@Model.ReceiptImageUrl" alt="Receipt for @(Model.Expense.Merchant ?? "this expense")" loading="lazy" />
+        </a>
+        <p class="receipt-warning">The receipt image will be deleted permanently along with this expense.</p>
+    </section>
+}
+else if (Model.ReceiptImageMissing)
+{
+    <p class="receipt-deleted" role="status">
+        The receipt image for this expense has already been deleted. Nothing else will be removed.
+    </p>
+}
+
+<form method="post"><button class="button danger">Delete permanently</button><a asp-page="Index" class="cancel">Cancel</a></form>

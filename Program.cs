@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,7 +9,6 @@ builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddHttpClient();
 builder.Services.AddDbContext<Iris_project.Data.FinanceDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("FinanceDatabase")));
 builder.Services.AddScoped<Iris_project.Services.DashboardService>();
@@ -16,6 +16,19 @@ builder.Services.AddScoped<Iris_project.Services.AccountBalanceService>();
 builder.Services.AddScoped<Iris_project.Services.TransactionQueryService>();
 builder.Services.AddScoped<Iris_project.Services.RecurringTransactionPostingService>();
 builder.Services.AddHostedService<Iris_project.Services.RecurringTransactionPostingWorker>();
+
+// 收据识别：API Key 只从 User Secrets / 环境变量读取，不写入 appsettings.json。
+var deepSeekSettings = builder.Configuration.GetSection("DeepSeekApiSettings");
+builder.Services.AddHttpClient<Iris_project.Services.IReceiptAiService, Iris_project.Services.DeepSeekReceiptAiService>(client =>
+{
+    var baseUrl = deepSeekSettings["BaseUrl"];
+    client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(baseUrl) ? "https://api.deepseek.com" : baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(90);   // 显式设置，不吃 HttpClient 的 100 秒默认值
+    var apiKey = deepSeekSettings["ApiKey"];
+    if (!string.IsNullOrWhiteSpace(apiKey))
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+});
+builder.Services.AddScoped<Iris_project.Services.ReceiptImageStore>();
 
 var app = builder.Build();
 app.UseStaticFiles();

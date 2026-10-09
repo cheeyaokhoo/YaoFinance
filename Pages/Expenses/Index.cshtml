@@ -1,10 +1,37 @@
 @page
 @model Iris_project.Pages.Expenses.IndexModel
+@using Iris_project.Pages.Expenses
 @{ ViewData["Title"] = "Expenses"; }
 <div class="page-heading"><div><p class="eyebrow">YOUR TRANSACTIONS</p><h1>Expenses</h1></div><a class="button" asp-page="Create">＋ Add expense</a></div>
 <section class="summary"><span>Monthly total</span><strong>RM @Model.MonthlyTotal.ToString("N2")</strong><form method="get" class="month-filter"><input type="number" name="Month" min="1" max="12" value="@(Model.Month ?? DateTime.Today.Month)" aria-label="Month" /><input type="number" name="Year" value="@(Model.Year ?? DateTime.Today.Year)" aria-label="Year" /><button class="button button-light" type="submit">Go</button></form></section>
 <form method="get" class="search"><input type="search" name="Search" value="@Model.Search" placeholder="Search merchant, category, description" /><button class="button button-light">Search</button></form>
-<div class="table-wrap"><table><thead><tr><th>Date</th><th>Merchant</th><th>Type</th><th>Category</th><th>Amount</th><th>Payment</th><th></th></tr></thead><tbody>
-@if (Model.Expenses.Count == 0) { <tr><td colspan="7" class="empty">No expenses yet. Add your first transaction.</td></tr> }
-@foreach (var item in Model.Expenses) { <tr><td data-label="Date">@item.Date.ToString("dd MMM yyyy")</td><td data-label="Merchant">@(item.Merchant ?? "—")</td><td data-label="Type">@item.Type</td><td data-label="Category">@item.Category</td><td data-label="Amount" class="amount">RM @item.Amount.ToString("N2")</td><td data-label="Account">@(item.Account?.Name ?? "—")</td><td class="actions"><a asp-page="Edit" asp-route-id="@item.Id">Edit</a><a asp-page="Delete" asp-route-id="@item.Id">Delete</a></td></tr> }
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Merchant</th><th>Type</th><th>Category</th><th>Amount</th><th>Payment</th><th>Receipt</th><th></th></tr></thead><tbody>
+@if (Model.Expenses.Count == 0) { <tr><td colspan="8" class="empty">No expenses yet. Add your first transaction.</td></tr> }
+@foreach (var item in Model.Expenses)
+{
+    var receipt = Model.ReceiptStates.GetValueOrDefault(item.Id, ReceiptState.None);
+    <tr>
+        <td data-label="Date">@item.Date.ToString("dd MMM yyyy")</td>
+        <td data-label="Merchant">@(item.Merchant ?? "—")</td>
+        <td data-label="Type">@item.Type</td>
+        <td data-label="Category">@item.Category</td>
+        <td data-label="Amount" class="amount">RM @item.Amount.ToString("N2")</td>
+        <td data-label="Account">@(item.Account?.Name ?? "—")</td>
+        <td data-label="Receipt">
+            @if (receipt == ReceiptState.Available)
+            {
+                <a asp-page="Edit" asp-route-id="@item.Id" asp-fragment="receipt">Receipt</a>
+            }
+            else if (receipt == ReceiptState.Deleted)
+            {
+                <span class="receipt-missing" title="The receipt image file has been deleted.">Receipt deleted</span>
+            }
+            else
+            {
+                <span class="muted">—</span>
+            }
+        </td>
+        <td class="actions"><a asp-page="Edit" asp-route-id="@item.Id">Edit</a><a asp-page="Delete" asp-route-id="@item.Id">Delete</a></td>
+    </tr>
+}
 </tbody></table></div>

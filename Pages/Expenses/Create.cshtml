@@ -1,4 +1,37 @@
 @page
 @model Iris_project.Pages.Expenses.CreateModel
 @{ ViewData["Title"] = "Add expense"; }
-<h1>Add expense</h1><form method="post" class="expense-form"><partial name="_ExpenseForm" for="Expense" /><button class="button">Save expense</button><a asp-page="Index" class="cancel">Cancel</a></form>
+
+<h1>Add expense</h1>
+
+<form method="post" class="expense-form" enctype="multipart/form-data">
+    <section class="receipt-upload">
+        <h2>Scan a receipt or screenshot</h2>
+        <p class="muted">
+            Upload a receipt photo or a TNG screenshot containing <b>a single transaction</b>.
+            AI reads the amount, date and merchant, then fills in the form below.
+            Nothing is recorded until you save it — please review the values first.
+        </p>
+        <div class="receipt-upload-controls">
+            <label class="receipt-file">
+                <span>Choose image</span>
+                <input type="file" id="receipt-image" name="image"
+                       accept="image/jpeg,image/png,image/webp" />
+            </label>
+            <button type="button" class="button button-light" id="receipt-recognize">Scan image</button>
+        </div>
+        <p class="receipt-status" id="receipt-status" role="status" aria-live="polite"></p>
+    </section>
+
+    @* 记录图片来源：仅在识别成功后由脚本置位，服务端会校验路径真实性 *@
+    <input type="hidden" asp-for="RecognizedImagePath" />
+
+    <partial name="_ExpenseForm" for="Expense" />
+
+    <button class="button">Save expense</button>
+    <a asp-page="Index" class="cancel">Cancel</a>
+</form>
+
+@section Scripts {
+    <script src="~/js/receipt-upload.js" asp-append-version="true"></script>
+}

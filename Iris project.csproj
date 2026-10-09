@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Iris_project</RootNamespace>
+    <UserSecretsId>10420342-58c4-4063-b74b-a4e2251450a4</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
