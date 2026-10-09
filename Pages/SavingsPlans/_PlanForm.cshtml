@@ -1,0 +1,11 @@
+@model Iris_project.Models.SavingsPlan
+<label>Name<input asp-for="Name" /></label><span asp-validation-for="Name" class="validation"></span>
+<label>Plan type<select asp-for="PlanType"><option>Investment</option><option>Savings</option><option>Retirement</option></select></label><span asp-validation-for="PlanType" class="validation"></span>
+<label>Planned amount (RM)<input asp-for="PlannedAmount" type="number" min="0.01" step="0.01" /></label><span asp-validation-for="PlannedAmount" class="validation"></span>
+<label>Frequency<select asp-for="Frequency"><option value="Monthly">Monthly</option></select></label><span asp-validation-for="Frequency" class="validation"></span>
+<label>Scheduled day<input asp-for="DayOfMonth" type="number" min="1" max="31" /></label><span asp-validation-for="DayOfMonth" class="validation"></span>
+<label>Start date<input asp-for="StartDate" type="date" /></label><span asp-validation-for="StartDate" class="validation"></span>
+<label>End date (optional)<input asp-for="EndDate" type="date" /></label><span asp-validation-for="EndDate" class="validation"></span>
+<label>Linked investment (optional)<select asp-for="InvestmentId"><option value="">No linked investment</option>@foreach (var investment in (IReadOnlyList<Iris_project.Models.Investment>)ViewData["Investments"]!) { <option value="@investment.Id">@investment.Name</option> }</select></label><span asp-validation-for="InvestmentId" class="validation"></span>
+<label>Institution (optional)<input asp-for="Institution" /></label><span asp-validation-for="Institution" class="validation"></span>
+<label>Notes<textarea asp-for="Notes" rows="3"></textarea></label><span asp-validation-for="Notes" class="validation"></span>

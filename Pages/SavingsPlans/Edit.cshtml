@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.SavingsPlans.EditModel
+@{ ViewData["Title"] = "Edit savings plan"; }
+<h1>Edit savings or investment plan</h1><p class="muted">Plan changes never update account balances or investment values.</p><form method="post" class="expense-form"><input type="hidden" asp-for="Plan.Id" /><div asp-validation-summary="ModelOnly" class="validation"></div><partial name="_PlanForm" for="Plan" /><label class="check-label"><input asp-for="Plan.IsActive" /> Active</label><button class="button">Save changes</button><a asp-page="Index" class="cancel">Cancel</a></form>

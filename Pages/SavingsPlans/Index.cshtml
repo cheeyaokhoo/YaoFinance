@@ -1,0 +1,8 @@
+@page
+@model Iris_project.Pages.SavingsPlans.IndexModel
+@{ ViewData["Title"] = "Savings plans"; }
+<div class="page-heading"><div><p class="eyebrow">INTENDED ALLOCATIONS</p><h1>Savings &amp; investment plans</h1><p class="muted">Plans record your intention; they do not change account or investment balances.</p></div><a class="button" asp-page="Create">＋ Add plan</a></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Planned amount</th><th>Frequency</th><th>Next allocation</th><th>Destination</th><th>Status</th><th></th></tr></thead><tbody>
+@if (Model.Rows.Count == 0) { <tr><td colspan="8" class="empty">No savings or investment plans yet.</td></tr> }
+@foreach (var item in Model.Rows) { <tr><td>@item.Name</td><td>@item.PlanType</td><td class="amount">RM @item.PlannedAmount.ToString("N2")</td><td>@item.Frequency@(item.DayOfMonth.HasValue ? $" · day {item.DayOfMonth}" : "")</td><td>@(item.NextOccurrence?.ToString("dd MMM yyyy") ?? "—") @if (item.IsActive && item.NextOccurrence.HasValue) { <span class="status-pill">@(item.NextOccurrence.Value.Date <= DateTime.Today ? "Upcoming · due" : "Upcoming")</span> }</td><td>@item.Destination</td><td><span class="status-pill @(item.IsActive ? "status-active" : "status-inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td><td class="actions"><a asp-page="Edit" asp-route-id="@item.Id">Edit</a><a asp-page="Delete" asp-route-id="@item.Id">Delete</a></td></tr> }
+</tbody></table></div></section>

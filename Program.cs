@@ -14,6 +14,8 @@ builder.Services.AddDbContext<Iris_project.Data.FinanceDbContext>(options =>
 builder.Services.AddScoped<Iris_project.Services.DashboardService>();
 builder.Services.AddScoped<Iris_project.Services.AccountBalanceService>();
 builder.Services.AddScoped<Iris_project.Services.TransactionQueryService>();
+builder.Services.AddScoped<Iris_project.Services.RecurringTransactionPostingService>();
+builder.Services.AddHostedService<Iris_project.Services.RecurringTransactionPostingWorker>();
 
 var app = builder.Build();
 app.UseStaticFiles();

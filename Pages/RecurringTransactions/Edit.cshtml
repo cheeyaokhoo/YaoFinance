@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.RecurringTransactions.EditModel
+@{ ViewData["Title"] = "Edit recurring schedule"; }
+<h1>Edit recurring schedule</h1><form method="post" class="expense-form"><input type="hidden" asp-for="Schedule.Id" /><div asp-validation-summary="ModelOnly" class="validation"></div><partial name="_ScheduleForm" for="Schedule" /><label class="check-label"><input asp-for="Schedule.IsActive" /> Active</label><button class="button">Save changes</button><a asp-page="Index" class="cancel">Cancel</a></form>

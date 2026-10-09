@@ -1,0 +1,10 @@
+@page
+@model Iris_project.Pages.RecurringTransactions.IndexModel
+@{ ViewData["Title"] = "Recurring transactions"; }
+<div class="page-heading"><div><p class="eyebrow">SCHEDULED ACTIVITY</p><h1>Recurring transactions</h1><p class="muted">Expected expenses and account transfers. No bank deductions are made.</p></div><a class="button" asp-page="Create">＋ Add schedule</a></div>
+@if (Model.PostedCount.HasValue) { <p class="notice">Posted @Model.PostedCount due occurrence(s).</p> }
+<section class="panel"><div class="panel-heading"><div><h2>Schedules</h2><p class="muted">Monthly dates are clamped to the final day in shorter months.</p></div><form method="post" asp-page-handler="ProcessDue"><button class="button button-light">Post due now</button></form></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Amount</th><th>Frequency</th><th>Next occurrence</th><th>Account</th><th>Status</th><th></th></tr></thead><tbody>
+@if (Model.Rows.Count == 0) { <tr><td colspan="8" class="empty">No recurring schedules yet.</td></tr> }
+@foreach (var item in Model.Rows) { <tr><td>@item.Name</td><td>@item.Type</td><td class="amount">RM @item.Amount.ToString("N2")</td><td>@item.Frequency on day @item.ScheduledDay</td><td>@(item.NextOccurrence?.ToString("dd MMM yyyy") ?? "—") @if (item.IsActive && item.NextOccurrence.HasValue) { <span class="status-pill">@(item.NextOccurrence.Value.Date <= DateTime.Today ? "Upcoming · due" : "Upcoming")</span> }</td><td>@item.Account@if (!string.IsNullOrWhiteSpace(item.DestinationAccount)) { <span> → @item.DestinationAccount</span> }</td><td><span class="status-pill @(item.IsActive ? "status-active" : "status-inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td><td class="actions"><a asp-page="Edit" asp-route-id="@item.Id">Edit</a><a asp-page="Delete" asp-route-id="@item.Id">Delete / archive</a><form method="post" asp-page-handler="Toggle" asp-route-id="@item.Id"><button class="text-button">@(item.IsActive ? "Deactivate" : "Activate")</button></form></td></tr> }
+</tbody></table></div></section>

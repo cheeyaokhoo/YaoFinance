@@ -1,0 +1,4 @@
+@page
+@model Iris_project.Pages.RecurringTransactions.CreateModel
+@{ ViewData["Title"] = "Add recurring schedule"; }
+<h1>Add recurring schedule</h1><p class="muted">This records expected activity inside Yao Finance. It does not withdraw money.</p><form method="post" class="expense-form"><div asp-validation-summary="ModelOnly" class="validation"></div><partial name="_ScheduleForm" for="Schedule" /><button class="button">Save schedule</button><a asp-page="Index" class="cancel">Cancel</a></form>

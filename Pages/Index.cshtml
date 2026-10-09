@@ -22,6 +22,10 @@
 @if (Model.Summary.ActiveAccounts.Count == 0) { <p class="empty-state">Add an account to see available balances here.</p> }
 else { <ul class="category-list">@foreach (var row in Model.Summary.ActiveAccounts) { <li><span><a asp-page="/Accounts/Details" asp-route-id="@row.Account.Id">@row.Account.Name</a><small>@row.Account.Type@(string.IsNullOrWhiteSpace(row.Account.Institution) ? "" : $" · {row.Account.Institution}")</small></span><strong>RM @row.CurrentBalance.ToString("N2")</strong></li> }</ul> }
 </section>
+<section class="panel upcoming-panel"><div class="panel-heading"><div><h2>Upcoming</h2><p class="muted">Scheduled transactions and planned allocations</p></div><a asp-page="/RecurringTransactions/Index">Manage schedules</a></div>
+@if (Model.Summary.UpcomingItems.Count == 0) { <p class="empty-state">No upcoming schedules or plans.</p> }
+else { <ul class="upcoming-list">@foreach (var item in Model.Summary.UpcomingItems) { <li><time>@item.Date.ToString("dd MMM")</time><span><strong>@item.Name</strong><small>@item.Kind · @item.Account</small></span><strong class="amount">RM @item.Amount.ToString("N2")</strong></li> }</ul> }
+</section>
 <div class="dashboard-columns">
     <section class="panel">
         <div class="panel-heading"><div><h2>Expense breakdown</h2><p class="muted">By category this month</p></div><a asp-page="/Expenses/Index">All expenses</a></div>

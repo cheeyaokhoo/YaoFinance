@@ -14,6 +14,8 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
     public DbSet<Liability> Liabilities => Set<Liability>();
     public DbSet<SavingsPlan> SavingsPlans => Set<SavingsPlan>();
     public DbSet<Transfer> Transfers => Set<Transfer>();
+    public DbSet<RecurringTransaction> RecurringTransactions => Set<RecurringTransaction>();
+    public DbSet<RecurringTransactionOccurrence> RecurringTransactionOccurrences => Set<RecurringTransactionOccurrence>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -55,6 +57,34 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
 
         modelBuilder.Entity<Budget>()
             .HasIndex(budget => new { budget.Year, budget.Month, budget.Category })
+            .IsUnique();
+
+        modelBuilder.Entity<SavingsPlan>()
+            .HasOne(plan => plan.Investment)
+            .WithMany()
+            .HasForeignKey(plan => plan.InvestmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<RecurringTransaction>()
+            .HasOne(schedule => schedule.Account)
+            .WithMany()
+            .HasForeignKey(schedule => schedule.AccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RecurringTransaction>()
+            .HasOne(schedule => schedule.DestinationAccount)
+            .WithMany()
+            .HasForeignKey(schedule => schedule.DestinationAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RecurringTransactionOccurrence>()
+            .HasOne(occurrence => occurrence.RecurringTransaction)
+            .WithMany(schedule => schedule.Occurrences)
+            .HasForeignKey(occurrence => occurrence.RecurringTransactionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RecurringTransactionOccurrence>()
+            .HasIndex(occurrence => new { occurrence.RecurringTransactionId, occurrence.OccurrenceDate })
             .IsUnique();
     }
 }

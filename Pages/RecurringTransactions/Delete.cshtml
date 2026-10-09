@@ -1,0 +1,5 @@
+@page "{id:int}"
+@model Iris_project.Pages.RecurringTransactions.DeleteModel
+@{ ViewData["Title"] = "Delete recurring schedule"; }
+<h1>Delete recurring schedule</h1><div asp-validation-summary="ModelOnly" class="validation"></div><section class="summary"><strong>@Model.Schedule.Name</strong><span>@Model.Schedule.Type · RM @Model.Schedule.Amount.ToString("N2")</span></section>
+@if (Model.HasHistory) { <p>This schedule has posted transactions. Deactivate it to keep the occurrence history.</p><a class="button" asp-page="Edit" asp-route-id="@Model.Schedule.Id">Edit / deactivate</a> } else { <p>Delete this schedule? No posted transaction history will be affected.</p><form method="post"><button class="button danger">Delete schedule</button><a asp-page="Index" class="cancel">Cancel</a></form> }

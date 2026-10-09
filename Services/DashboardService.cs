@@ -5,6 +5,7 @@ namespace Iris_project.Services;
 
 public record DashboardCategoryTotal(string Category, decimal Amount);
 public record DashboardTransaction(string Kind, DateTime Date, string Title, string? Detail, decimal Amount);
+public record UpcomingScheduledItem(string Kind, DateTime Date, string Name, decimal Amount, string Account);
 
 public class DashboardSummary
 {
@@ -21,6 +22,7 @@ public class DashboardSummary
     public IReadOnlyList<AccountBalance> ActiveAccounts { get; init; } = [];
     public IReadOnlyList<DashboardCategoryTotal> ExpenseBreakdown { get; init; } = [];
     public IReadOnlyList<DashboardTransaction> RecentTransactions { get; init; } = [];
+    public IReadOnlyList<UpcomingScheduledItem> UpcomingItems { get; init; } = [];
 }
 
 public class DashboardService(FinanceDbContext db, AccountBalanceService accountBalanceService, TransactionQueryService transactions)
@@ -56,6 +58,43 @@ public class DashboardService(FinanceDbContext db, AccountBalanceService account
         var totalInvestments = await db.Investments.AsNoTracking().SumAsync(item => (decimal?)item.CurrentValue, cancellationToken) ?? 0;
         var totalLiabilities = await db.Liabilities.AsNoTracking().SumAsync(item => (decimal?)item.CurrentBalance, cancellationToken) ?? 0;
 
+        var today = DateTime.Today;
+        var schedules = await db.RecurringTransactions.AsNoTracking()
+            .Include(item => item.Account)
+            .Include(item => item.DestinationAccount)
+            .Where(item => item.IsActive)
+            .ToListAsync(cancellationToken);
+        var lastOccurrenceDates = await db.RecurringTransactionOccurrences.AsNoTracking()
+            .GroupBy(item => item.RecurringTransactionId)
+            .Select(group => new { Id = group.Key, Date = group.Max(item => item.OccurrenceDate) })
+            .ToDictionaryAsync(item => item.Id, item => (DateTime?)item.Date, cancellationToken);
+        var upcoming = schedules.Select(schedule =>
+            {
+                var date = MonthlyScheduleCalculator.NextOccurrence(schedule, lastOccurrenceDates.GetValueOrDefault(schedule.Id), today);
+                var destination = schedule.Type == "Transfer" && schedule.DestinationAccount is not null
+                    ? $"{schedule.Account?.Name} → {schedule.DestinationAccount.Name}"
+                    : schedule.Account?.Name ?? "Unavailable account";
+                return date.HasValue
+                    ? new UpcomingScheduledItem(schedule.Type, date.Value, schedule.Name, schedule.Amount, destination)
+                    : null;
+            })
+            .Where(item => item is not null)
+            .Cast<UpcomingScheduledItem>();
+        var plans = await db.SavingsPlans.AsNoTracking()
+            .Include(item => item.Investment)
+            .Where(item => item.IsActive)
+            .ToListAsync(cancellationToken);
+        var upcomingPlans = plans.Select(plan =>
+            {
+                var date = MonthlyScheduleCalculator.NextOccurrence(plan, null, today);
+                var destination = plan.Investment?.Name ?? plan.Institution ?? "Investment plan";
+                return date.HasValue
+                    ? new UpcomingScheduledItem("Plan", date.Value, plan.Name, plan.PlannedAmount, destination)
+                    : null;
+            })
+            .Where(item => item is not null)
+            .Cast<UpcomingScheduledItem>();
+
         return new DashboardSummary
         {
             Month = start,
@@ -70,7 +109,8 @@ public class DashboardService(FinanceDbContext db, AccountBalanceService account
             RecentTransactions = recentTransactions.Select(item => new DashboardTransaction(
                 item.Type, item.Date, item.Type == "Transfer" ? item.Account : item.Description,
                 item.Type == "Transfer" ? item.Description : item.Account,
-                item.Type == "Expense" ? -item.Amount : item.Amount)).ToList()
+                item.Type == "Expense" ? -item.Amount : item.Amount)).ToList(),
+            UpcomingItems = upcoming.Concat(upcomingPlans).OrderBy(item => item.Date).Take(5).ToList()
         };
     }
 }

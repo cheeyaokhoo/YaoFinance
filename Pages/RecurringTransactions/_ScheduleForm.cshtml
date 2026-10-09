@@ -1,0 +1,12 @@
+@model Iris_project.Models.RecurringTransaction
+<label>Name<input asp-for="Name" /></label><span asp-validation-for="Name" class="validation"></span>
+<label>Type<select asp-for="Type"><option value="Expense">Expense</option><option value="Transfer">Transfer</option></select></label><span asp-validation-for="Type" class="validation"></span>
+<label>Amount (RM)<input asp-for="Amount" type="number" min="0.01" step="0.01" /></label><span asp-validation-for="Amount" class="validation"></span>
+<label>Frequency<select asp-for="Frequency"><option value="Monthly">Monthly</option></select></label><span asp-validation-for="Frequency" class="validation"></span>
+<label>Day of month<input asp-for="ScheduledDay" type="number" min="1" max="31" /><small>For short months, the occurrence uses that month's final day.</small></label><span asp-validation-for="ScheduledDay" class="validation"></span>
+<label>Start date<input asp-for="StartDate" type="date" /></label><span asp-validation-for="StartDate" class="validation"></span>
+<label>End date (optional)<input asp-for="EndDate" type="date" /></label><span asp-validation-for="EndDate" class="validation"></span>
+<label>Account<select asp-for="AccountId"><option value="">Select account</option>@foreach (var account in (IReadOnlyList<Iris_project.Models.Account>)ViewData["Accounts"]!) { <option value="@account.Id">@account.Name@(account.IsActive ? "" : " · Archived")</option> }</select></label><span asp-validation-for="AccountId" class="validation"></span>
+<label>Destination account (transfers only)<select asp-for="DestinationAccountId"><option value="">Not applicable</option>@foreach (var account in (IReadOnlyList<Iris_project.Models.Account>)ViewData["DestinationAccounts"]!) { <option value="@account.Id">@account.Name@(account.IsActive ? "" : " · Archived")</option> }</select></label><span asp-validation-for="DestinationAccountId" class="validation"></span>
+<label>Category (expenses)<input asp-for="Category" /></label><span asp-validation-for="Category" class="validation"></span>
+<label>Description / notes<textarea asp-for="Description" rows="3"></textarea></label><span asp-validation-for="Description" class="validation"></span>

@@ -273,6 +273,90 @@ namespace Iris_project.Migrations
                     b.ToTable("Liabilities");
                 });
 
+            modelBuilder.Entity("Iris_project.Models.RecurringTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DestinationAccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ScheduledDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("DestinationAccountId");
+
+                    b.ToTable("RecurringTransactions");
+                });
+
+            modelBuilder.Entity("Iris_project.Models.RecurringTransactionOccurrence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OccurrenceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PostedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RecurringTransactionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecurringTransactionId", "OccurrenceDate")
+                        .IsUnique();
+
+                    b.ToTable("RecurringTransactionOccurrences");
+                });
+
             modelBuilder.Entity("Iris_project.Models.SavingsPlan", b =>
                 {
                     b.Property<int>("Id")
@@ -282,15 +366,23 @@ namespace Iris_project.Migrations
                     b.Property<int?>("DayOfMonth")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Institution")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("IsActive")
+                    b.Property<int?>("InvestmentId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("MonthlyAmount")
-                        .HasColumnType("TEXT");
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -306,7 +398,16 @@ namespace Iris_project.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("PlannedAmount")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("MonthlyAmount");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("InvestmentId");
 
                     b.ToTable("SavingsPlans");
                 });
@@ -372,6 +473,45 @@ namespace Iris_project.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("Iris_project.Models.RecurringTransaction", b =>
+                {
+                    b.HasOne("Iris_project.Models.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Iris_project.Models.Account", "DestinationAccount")
+                        .WithMany()
+                        .HasForeignKey("DestinationAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Account");
+
+                    b.Navigation("DestinationAccount");
+                });
+
+            modelBuilder.Entity("Iris_project.Models.RecurringTransactionOccurrence", b =>
+                {
+                    b.HasOne("Iris_project.Models.RecurringTransaction", "RecurringTransaction")
+                        .WithMany("Occurrences")
+                        .HasForeignKey("RecurringTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecurringTransaction");
+                });
+
+            modelBuilder.Entity("Iris_project.Models.SavingsPlan", b =>
+                {
+                    b.HasOne("Iris_project.Models.Investment", "Investment")
+                        .WithMany()
+                        .HasForeignKey("InvestmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Investment");
+                });
+
             modelBuilder.Entity("Iris_project.Models.Transfer", b =>
                 {
                     b.HasOne("Iris_project.Models.Account", "FromAccount")
@@ -400,6 +540,11 @@ namespace Iris_project.Migrations
                     b.Navigation("TransfersFrom");
 
                     b.Navigation("TransfersTo");
+                });
+
+            modelBuilder.Entity("Iris_project.Models.RecurringTransaction", b =>
+                {
+                    b.Navigation("Occurrences");
                 });
 #pragma warning restore 612, 618
         }

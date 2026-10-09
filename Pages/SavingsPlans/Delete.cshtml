@@ -1,0 +1,4 @@
+@page "{id:int}"
+@model Iris_project.Pages.SavingsPlans.DeleteModel
+@{ ViewData["Title"] = "Delete savings plan"; }
+<h1>Delete savings plan</h1><section class="summary"><strong>@Model.Plan.Name</strong><span>RM @Model.Plan.PlannedAmount.ToString("N2") · @Model.Plan.Frequency</span></section><p>Delete this plan? No account or investment values will be changed.</p><form method="post"><button class="button danger">Delete plan</button><a asp-page="Index" class="cancel">Cancel</a></form>

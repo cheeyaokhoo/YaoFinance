@@ -1,0 +1,4 @@
+@page
+@model Iris_project.Pages.SavingsPlans.CreateModel
+@{ ViewData["Title"] = "Add savings plan"; }
+<h1>Add savings or investment plan</h1><p class="muted">A plan is an intended allocation. It does not move money or change an investment's value.</p><form method="post" class="expense-form"><div asp-validation-summary="ModelOnly" class="validation"></div><partial name="_PlanForm" for="Plan" /><button class="button">Save plan</button><a asp-page="Index" class="cancel">Cancel</a></form>
