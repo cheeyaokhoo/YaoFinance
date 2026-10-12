@@ -96,4 +96,12 @@ public class VisionResponseMessage
     /// <summary>最终回答。thinking 模式下的推理过程在 reasoning_content，这里刻意忽略。</summary>
     [JsonPropertyName("content")]
     public string? Content { get; set; }
+
+    /// <summary>
+    /// thinking 模式的推理过程。
+    /// 正常应被忽略；但如果它非空而 content 为空，说明输出 token 全被推理吃掉，
+    /// 导致没有最终答案 —— 这是 "AI returned no result" 最可能的原因。
+    /// </summary>
+    [JsonPropertyName("reasoning_content")]
+    public string? ReasoningContent { get; set; }
 }

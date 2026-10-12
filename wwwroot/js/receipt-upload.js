@@ -91,10 +91,18 @@
             setField('Category', payload.category);
             pathField.value = payload.imagePath || '';
 
-            var hint = payload.confidence === 'low'
-                ? 'Confidence is low — please double-check the amount and date.'
-                : 'Please check the amount, date and category, then choose an account and save.';
-            setStatus('Scan complete. ' + hint, 'is-success');
+            var notes = [];
+            if (!payload.merchant) {
+                // Transfers and tolls have no merchant name - the scan still succeeded, just flag it.
+                notes.push('No merchant name found - add one if you like, or leave it blank.');
+            }
+            if (payload.confidence === 'low') {
+                notes.push('Confidence is low - please double-check the amount and date.');
+            }
+            if (notes.length === 0) {
+                notes.push('Please check the amount, date and category, then choose an account and save.');
+            }
+            setStatus('Scan complete. ' + notes.join(' '), 'is-success');
         } catch (error) {
             if (error && error.name === 'AbortError') {
                 setStatus('Scanning timed out after 60 seconds. Please try again — anything you already typed is kept.', 'is-error');
