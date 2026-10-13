@@ -10,8 +10,26 @@ builder.Services.AddMemoryCache();
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<Iris_project.Data.FinanceDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("FinanceDatabase")));
+var databaseProvider = builder.Configuration["DatabaseProvider"];
+var financeConnectionString = builder.Configuration.GetConnectionString("FinanceDatabase");
+if (builder.Environment.IsProduction())
+{
+    if (!string.Equals(databaseProvider, "SqlServer", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Production requires DatabaseProvider=SqlServer. SQLite fallback is disabled.");
+    if (string.IsNullOrWhiteSpace(financeConnectionString))
+        throw new InvalidOperationException("Production requires the ConnectionStrings:FinanceDatabase connection string.");
+
+    builder.Services.AddDbContext<Iris_project.Data.SqlServerFinanceDbContext>(options =>
+        options.UseSqlServer(financeConnectionString));
+    builder.Services.AddScoped<Iris_project.Data.FinanceDbContext>(serviceProvider =>
+        serviceProvider.GetRequiredService<Iris_project.Data.SqlServerFinanceDbContext>());
+}
+else
+{
+    financeConnectionString ??= "Data Source=yaofinance.db";
+    builder.Services.AddDbContext<Iris_project.Data.FinanceDbContext>(options =>
+        options.UseSqlite(financeConnectionString));
+}
 builder.Services.AddScoped<Iris_project.Services.DashboardService>();
 builder.Services.AddScoped<Iris_project.Services.AccountBalanceService>();
 builder.Services.AddScoped<Iris_project.Services.TransactionQueryService>();
