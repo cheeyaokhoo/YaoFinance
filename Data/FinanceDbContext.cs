@@ -16,6 +16,7 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
     public DbSet<Transfer> Transfers => Set<Transfer>();
     public DbSet<RecurringTransaction> RecurringTransactions => Set<RecurringTransaction>();
     public DbSet<RecurringTransactionOccurrence> RecurringTransactionOccurrences => Set<RecurringTransactionOccurrence>();
+    public DbSet<ExcelImportBatch> ExcelImportBatches => Set<ExcelImportBatch>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -85,6 +86,10 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
 
         modelBuilder.Entity<RecurringTransactionOccurrence>()
             .HasIndex(occurrence => new { occurrence.RecurringTransactionId, occurrence.OccurrenceDate })
+            .IsUnique();
+
+        modelBuilder.Entity<ExcelImportBatch>()
+            .HasIndex(batch => batch.Fingerprint)
             .IsUnique();
     }
 }

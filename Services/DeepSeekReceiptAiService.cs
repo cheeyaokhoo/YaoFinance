@@ -230,17 +230,6 @@ public class DeepSeekReceiptAiService(
             : null;
     }
 
-    /// <summary>
-    /// 解析日期，处理「日月歧义」。
-    ///
-    /// 背景：TNG 是马来西亚 App，日期是 日/月/年（如 11/10/2026 = 10月11日），
-    /// 但 .NET 的 InvariantCulture 按 月/日 解析，会得到 11月10日 —— 比今天还晚，
-    /// 于是被"未来日期"校验拒掉，整张图识别失败。
-    ///
-    /// 做法：先把明确的 ISO 形式（yyyy-MM-dd）处理掉；对歧义形式**优先按日在前**解析，
-    /// 只有当"日在前"会落到未来时才退回"月在前"。
-    /// 对马来西亚用户，"日在前"才是正确解释。
-    /// </summary>
     private static DateTime? ParseDate(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;

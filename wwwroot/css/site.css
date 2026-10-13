@@ -46,3 +46,15 @@
 .receipt-view-danger{border-color:#f0d3c9}
 .receipt-warning{margin:12px 0 0;color:#8a4526;font-size:.9rem;font-weight:600}
 
+.excel-export-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+.excel-filter,.excel-upload-form{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0}
+.excel-filter label,.excel-upload-form label{display:grid;gap:5px;color:#617168;font-size:.88rem}
+.excel-filter input,.excel-upload-form input{font:inherit;padding:9px;border:1px solid #d5ded8;border-radius:8px;background:#fff;color:#17241f}
+.excel-preview{margin-top:20px}
+.notice{margin:14px 0;padding:12px 16px;border:1px solid #dbe8df;border-radius:9px;background:#f3f8f4;color:#365b46}
+.notice.success{border-color:#b5dac4;background:#e8f5ec;color:#176b50}
+.import-errors{margin:0;padding-left:18px;color:#9b4e36}
+.import-preview td{vertical-align:top}
+.import-preview .check-label{margin:16px 0}
+@media(max-width:760px){.excel-filter,.excel-upload-form{align-items:stretch;flex-direction:column}.excel-filter label,.excel-upload-form label{width:100%}.excel-filter input,.excel-upload-form input{width:100%}}
+

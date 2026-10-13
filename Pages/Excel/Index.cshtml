@@ -1,0 +1,90 @@
+@page
+@model Iris_project.Pages.Excel.IndexModel
+@using Iris_project.Services
+@{ ViewData["Title"] = "Excel Import / Export"; }
+
+<div class="page-heading"><div><p class="eyebrow">DATA PORTABILITY</p><h1>Excel Import / Export</h1><p class="muted">Your finance database stays authoritative. Exports are read-only; imports are reviewed before they are saved.</p></div></div>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage)) { <div class="validation" role="alert">@Model.ErrorMessage</div> }
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage)) { <div class="notice success" role="status">@Model.SuccessMessage</div> }
+
+<section class="panel">
+    <div class="panel-heading"><div><h2>Export</h2><p class="muted">Exports use the same calculated balances, budget actuals and net worth shown in Yao Finance.</p></div></div>
+    <div class="excel-export-grid">
+        <a class="button button-light" asp-page-handler="Template">Download import template</a>
+        <a class="button button-light" asp-page-handler="ExportAccounts">Export accounts</a>
+        <a class="button button-light" asp-page-handler="ExportAssetsAndLiabilities">Export assets, investments and liabilities</a>
+        <a class="button button-light" asp-page-handler="ExportNetWorth">Export net worth</a>
+        <form method="get" class="excel-filter">
+            <input type="hidden" name="handler" value="ExportTransactions" />
+            <label>Transactions from<input type="date" name="from" /></label>
+            <label>Through<input type="date" name="to" /></label>
+            <button class="button">Export transactions</button>
+        </form>
+        <form method="get" class="excel-filter">
+            <input type="hidden" name="handler" value="ExportBudgets" />
+            <label>Budget year<input type="number" name="year" min="2000" max="9999" value="@Model.Year" /></label>
+            <label>Month<input type="number" name="month" min="1" max="12" value="@Model.Month" /></label>
+            <button class="button">Export budget</button>
+        </form>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><div><h2>Import a workbook</h2><p class="muted">Upload an .xlsx file up to 5 MB. Preview does not save financial records.</p></div></div>
+    <form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="excel-upload-form">
+        <label>Excel workbook<input type="file" name="WorkbookFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
+        <button class="button">Upload and preview</button>
+    </form>
+    <p class="muted">The template includes Expenses, Income, Transfers, Accounts, Budgets, Assets, Investments, Liabilities and SavingsPlans. Dates must be Excel dates, yyyy-MM-dd or dd/MM/yyyy; amounts must be numeric cells. Formula cells, macros and external links are not imported.</p>
+</section>
+
+@if (Model.Preview is not null)
+{
+    var preview = Model.Preview;
+    <section class="panel import-preview">
+        <div class="panel-heading"><div><p class="eyebrow">REVIEW BEFORE SAVING</p><h2>Preview: @preview.FileName</h2><p class="muted">@preview.Candidates.Count row(s) found · @preview.Candidates.Count(item => item.IsValid) valid · @preview.Candidates.Count(item => !item.IsValid) invalid</p></div></div>
+        @if (preview.AlreadyImported) { <div class="validation" role="alert">This exact file was already imported. No rows can be imported from it again.</div> }
+        @if (preview.Errors.Count > 0) { <div class="validation" role="alert"><strong>Workbook issues</strong><ul>@foreach (var error in preview.Errors) { <li>@error</li> }</ul></div> }
+        @if (preview.Notices.Count > 0) { <div class="notice"><ul>@foreach (var notice in preview.Notices) { <li>@notice</li> }</ul></div> }
+
+        @if (preview.Candidates.Count > 0)
+        {
+            <form method="post" asp-page-handler="Confirm">
+                <input type="hidden" name="PreviewId" value="@Model.PreviewId" />
+                @if (preview.RequiresPlanStartDate)
+                {
+                    <label>Start date for selected savings plans<input type="date" name="PlanStartDate" value="@(Model.PlanStartDate?.ToString("yyyy-MM-dd"))" required /></label>
+                    <p class="muted">The source workbook has monthly allocations but no plan start date. These records remain plans and will not create transactions.</p>
+                }
+                @if (preview.RequiresBudgetPeriod)
+                {
+                    <div class="excel-filter">
+                        <label>Year for selected monthly budget plans<input type="number" name="BudgetYear" min="2000" max="9999" value="@(Model.BudgetYear ?? Model.Year)" required /></label>
+                        <label>Month for selected monthly budget plans<input type="number" name="BudgetMonth" min="1" max="12" value="@(Model.BudgetMonth ?? Model.Month)" required /></label>
+                    </div>
+                }
+                <div class="table-wrap"><table><thead><tr><th>Import</th><th>Source row</th><th>Type</th><th>Record</th><th>Validation / duplicate review</th></tr></thead><tbody>
+                @foreach (var item in preview.Candidates)
+                {
+                    <tr>
+                        <td>@if (item.CanImport && !preview.AlreadyImported) { <input type="checkbox" name="SelectedRowIds" value="@item.Id" checked="@(Model.SelectedRowIds.Contains(item.Id) || (Model.SelectedRowIds.Count == 0 && item.IsSelectedByDefault))" aria-label="Select row @item.RowNumber" /> } else { <span class="muted">—</span> }</td>
+                        <td>@item.Worksheet · @item.RowNumber</td><td>@item.RecordType</td><td>@item.Summary</td>
+                        <td>
+                            @if (!item.IsValid) { <ul class="import-errors">@foreach (var error in item.Errors) { <li>@error</li> }</ul> }
+                            @if (item.DuplicateStatus != ImportDuplicateStatus.None) { <span class="transaction-badge @(item.DuplicateStatus == ImportDuplicateStatus.Possible ? "transfer" : "expense")">@item.DuplicateStatus duplicate</span><p>@item.DuplicateMessage</p> }
+                            @if (item.Warnings.Count > 0) { <ul class="muted">@foreach (var warning in item.Warnings) { <li>@warning</li> }</ul> }
+                        </td>
+                    </tr>
+                }
+                </tbody></table></div>
+                @if (!preview.AlreadyImported && preview.Errors.Count == 0 && preview.Candidates.Any(item => item.CanImport))
+                {
+                    <label class="check-label"><input type="checkbox" name="Confirmed" value="true" required /> I reviewed the selected rows and want to import them.</label>
+                    <button class="button" type="submit">Confirm import</button>
+                    <a class="cancel" asp-page="/Excel/Index">Discard preview</a>
+                }
+            </form>
+        }
+    </section>
+}
