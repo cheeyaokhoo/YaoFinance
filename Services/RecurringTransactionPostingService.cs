@@ -2,6 +2,7 @@ using Iris_project.Data;
 using Iris_project.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace Iris_project.Services;
 
@@ -120,6 +121,13 @@ public class RecurringTransactionPostingService(FinanceDbContext db, ILogger<Rec
         return postedCount;
     }
 
-    private static bool IsConstraintViolation(DbUpdateException exception) =>
-        exception.InnerException is SqliteException { SqliteErrorCode: 19 };
+    private static bool IsConstraintViolation(DbUpdateException exception)
+    {
+        return exception.InnerException switch
+        {
+            SqliteException { SqliteErrorCode: 19 } => true,
+            SqlException { Number: 2601 or 2627 } => true,
+            _ => false
+        };
+    }
 }

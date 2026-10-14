@@ -8,6 +8,7 @@ using Iris_project.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Data.SqlClient;
 
 namespace Iris_project.Services;
 
@@ -316,7 +317,7 @@ public sealed class ExcelImportService(
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: 19 })
+        catch (DbUpdateException exception) when (IsConstraintViolation(exception))
         {
             await transaction.RollbackAsync(cancellationToken);
             throw new ExcelImportException("A duplicate account, budget or import batch was added during review. The entire batch was rolled back.");
@@ -948,4 +949,14 @@ public sealed class ExcelImportService(
     public sealed record InvestmentImport(string Name, string? Institution, decimal CurrentValue, string? Notes);
     public sealed record LiabilityImport(string Name, string Type, decimal CurrentBalance, string? Institution, string? Notes);
     public sealed record SavingsPlanImport(string Name, string PlanType, decimal PlannedAmount, int? DayOfMonth, DateTime? StartDate, DateTime? EndDate, string? Investment, string? Institution, string? Notes);
+
+    private static bool IsConstraintViolation(DbUpdateException exception)
+    {
+        return exception.InnerException switch
+        {
+            SqliteException { SqliteErrorCode: 19 } => true,
+            SqlException { Number: 2601 or 2627 } => true,
+            _ => false
+        };
+    }
 }
