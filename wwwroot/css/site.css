@@ -1,9 +1,27 @@
-:root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#17241f;background:#f5f7f5;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.topbar{height:68px;background:#fff;border-bottom:1px solid #e5ebe7;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1100px)/2));}.brand{font-weight:750;font-size:1.2rem;color:#176b50;text-decoration:none}.topbar nav{display:flex;gap:24px}.topbar nav a,.actions a,.cancel{color:#36745d;text-decoration:none;font-weight:600}.container{max-width:1100px;margin:42px auto;padding:0 24px}.page-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.eyebrow{letter-spacing:.13em;color:#718078;font-size:.72rem;font-weight:700;margin:0 0 6px}h1{font-size:2rem;margin:0}.button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:11px 16px;background:#167354;color:white;text-decoration:none;font-weight:650;cursor:pointer}.button-light{background:#e8f1ec;color:#24634b}.summary{display:flex;align-items:center;gap:18px;background:#e7f2ec;padding:20px 22px;border-radius:14px;margin-bottom:20px;color:#54665c}.summary strong{color:#176b50;font-size:1.4rem}.month-filter{margin-left:auto;display:flex;gap:8px}.month-filter input{width:76px}.search{display:flex;gap:10px;margin:20px 0}.search input{flex:1}.expense-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin-top:24px}.expense-form label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:.92rem}.expense-form input,.expense-form select,.expense-form textarea,.search input,.month-filter input{font:inherit;padding:11px 12px;border:1px solid #d5ded8;border-radius:8px;background:white;color:#17241f}.expense-form textarea{resize:vertical}.expense-form button{justify-self:start}.table-wrap{background:#fff;border:1px solid #e4eae6;border-radius:12px;overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:15px 16px;border-bottom:1px solid #edf0ee;white-space:nowrap}th{font-size:.78rem;color:#758078;text-transform:uppercase;letter-spacing:.06em}tbody tr:last-child td{border-bottom:0}.amount{font-weight:650}.actions{display:flex;gap:12px}.empty{text-align:center;padding:42px;color:#76827b}.validation{color:#b42318}.cancel{margin-left:12px}.danger{background:#b42318}@media(max-width:700px){.topbar{padding:0 18px}.topbar nav{gap:14px}.container{margin:26px auto;padding:0 16px}.page-heading{align-items:flex-start;gap:12px}.page-heading h1{font-size:1.7rem}.summary{flex-wrap:wrap;gap:10px}.month-filter{width:100%;margin:8px 0 0}.month-filter input{flex:1}.search{flex-wrap:wrap}.search input{min-width:100%}.expense-form{grid-template-columns:1fr}.table-wrap{border:0;background:transparent;overflow:visible}table,tbody{display:block}thead{display:none}tbody{display:grid;gap:12px}tbody tr{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid #e4eae6;border-radius:12px;padding:8px 14px}tbody td{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf0ee;white-space:normal}tbody td:before{content:attr(data-label);color:#758078;font-size:.82rem}tbody td:last-child{grid-column:1/-1;justify-content:flex-end;border:0}.empty{grid-column:1/-1;justify-content:center}}
+:root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#17241f;background:#f5f7f5;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.topbar{height:68px;background:#fff;border-bottom:1px solid #e5ebe7;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1100px)/2));}.brand{font-weight:750;font-size:1.2rem;color:#176b50;text-decoration:none}.topbar nav{display:flex;gap:24px}.topbar nav a,.actions a,.cancel{color:#36745d;text-decoration:none;font-weight:600}.container{max-width:1100px;margin:42px auto;padding:0 24px}.page-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.eyebrow{letter-spacing:.13em;color:#5f6b64;font-size:.72rem;font-weight:700;margin:0 0 6px}h1{font-size:2rem;margin:0}.button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:11px 16px;background:#167354;color:white;text-decoration:none;font-weight:650;cursor:pointer}.button-light{background:#e8f1ec;color:#24634b}.summary{display:flex;align-items:center;gap:18px;background:#e7f2ec;padding:20px 22px;border-radius:14px;margin-bottom:20px;color:#54665c}.summary strong{color:#176b50;font-size:1.4rem}.month-filter{margin-left:auto;display:flex;gap:8px}.month-filter input{width:76px}.search{display:flex;gap:10px;margin:20px 0}.search input{flex:1}.expense-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin-top:24px}.expense-form label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:.92rem}.expense-form input,.expense-form select,.expense-form textarea,.search input,.month-filter input{font:inherit;padding:11px 12px;border:1px solid #d5ded8;border-radius:8px;background:white;color:#17241f}.expense-form textarea{resize:vertical}.expense-form button{justify-self:start;align-self:start}.table-wrap{background:#fff;border:1px solid #e4eae6;border-radius:12px;overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:15px 16px;border-bottom:1px solid #edf0ee}
+/* 只约束真正需要单行的列：金额、操作，以及首列（日期 / 名称）。
+   表头与其余内容列允许换行 —— 长表头折行虽然略高，但比整张表溢出容器安全得多。 */
+th,tbody td{white-space:normal}
+tbody td.amount,tbody td.actions,tbody td:first-child{white-space:nowrap}
+th{font-size:.78rem;color:#5f6b64;text-transform:uppercase;letter-spacing:.06em}tbody tr:last-child td{border-bottom:0}.amount{font-weight:650}.actions{display:flex;gap:12px}.empty{text-align:center;padding:42px;color:#5f6b64}.validation{color:#b42318}.cancel{margin-left:12px}.danger{background:#b42318}@media(max-width:700px){.topbar{padding:0 18px}.topbar nav{gap:14px}.container{margin:26px auto;padding:0 16px}.page-heading{align-items:flex-start;gap:12px}.page-heading h1{font-size:1.7rem}.summary{flex-wrap:wrap;gap:10px}.month-filter{width:100%;margin:8px 0 0}.month-filter input{flex:1}.search{flex-wrap:wrap}.search input{min-width:100%}.expense-form{grid-template-columns:1fr}.table-wrap{border:0;background:transparent;overflow:visible}table,tbody{display:block}thead{display:none}tbody{display:grid;gap:12px}tbody tr{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid #e4eae6;border-radius:12px;padding:8px 14px}tbody td,tbody td.amount{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 14px;padding:9px 0;border-bottom:1px solid #edf0ee;white-space:normal}
+tbody td:first-child{white-space:nowrap}tbody td:before{content:attr(data-label);color:#5f6b64;font-size:.82rem;flex:0 0 auto;min-width:4.5rem}tbody td:last-child{grid-column:1/-1;justify-content:flex-end;border:0}.empty{grid-column:1/-1;justify-content:center}}
 
-.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}.summary-card,.panel{background:#fff;border:1px solid #e4eae6;border-radius:14px;padding:20px}.summary-card{display:flex;flex-direction:column;gap:10px;min-height:125px}.summary-card span{color:#718078;font-size:.9rem}.summary-card strong{font-size:1.55rem;color:#176b50}.summary-card small,.muted{color:#76827b}.summary-card.accent{background:#e7f2ec;border-color:#d6e8dd}.wealth-grid{margin-bottom:22px}.dashboard-columns{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}.panel-heading h2{font-size:1.05rem;margin:0 0 4px}.panel-heading a{color:#36745d;text-decoration:none;font-weight:600;font-size:.88rem}.panel-heading p{margin:0;font-size:.84rem}.category-list,.transaction-list{list-style:none;margin:0;padding:0}.category-list li,.transaction-list li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #edf0ee}.category-list li:last-child,.transaction-list li:last-child{border-bottom:0}.category-list strong,.transaction-list li>strong{white-space:nowrap}.transaction-list small{display:block;color:#76827b;margin-top:4px}.amount-out{color:#9b4e36}.amount-in{color:#176b50}.empty-state{color:#76827b;padding:20px 0;margin:0}@media(max-width:760px){.summary-grid{grid-template-columns:1fr}.summary-card{min-height:0}.dashboard-columns{grid-template-columns:1fr}.panel-heading{align-items:flex-start}.topbar nav .nav-action{display:none}}
-.topbar{height:auto;min-height:68px;gap:16px}.topbar nav{gap:12px;flex-wrap:wrap;justify-content:flex-end}.topbar nav a{white-space:nowrap;font-size:.84rem}.wealth-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.expense-form label small{font-weight:400;color:#76827b}@media(max-width:760px){.topbar{align-items:flex-start;padding-top:16px;padding-bottom:16px;flex-direction:column}.topbar nav{justify-content:flex-start}.wealth-grid{grid-template-columns:1fr 1fr}}
-.topbar nav{align-items:center}.quick-add{position:relative}.quick-add summary{list-style:none;cursor:pointer;background:#167354;color:#fff;border-radius:8px;padding:8px 12px;font-weight:650}.quick-add summary::-webkit-details-marker{display:none}.quick-add div{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;min-width:145px;padding:6px;background:#fff;border:1px solid #e4eae6;border-radius:10px;box-shadow:0 12px 30px #183a2a20}.quick-add div a{padding:9px 10px;border-radius:6px}.quick-add div a:hover{background:#e8f1ec}.filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:20px 0}.filters>input[type=search]{flex:1;min-width:190px}.filters label{display:grid;gap:5px;color:#617168;font-size:.85rem}.filters input,.filters select{font:inherit;padding:10px;border:1px solid #d5ded8;border-radius:8px;background:#fff;color:#17241f}.filters .button{min-height:42px}.clear-filter{color:#36745d;text-decoration:none;padding:10px}.transaction-badge{display:inline-block;border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700}.transaction-badge.expense{background:#fbe8e3;color:#9b4e36}.transaction-badge.income{background:#e3f3e9;color:#176b50}.transaction-badge.transfer{background:#e6edf9;color:#3d5e9a}.account-summary{margin-bottom:18px}.account-summary .category-list small{display:block;color:#76827b;margin-top:4px}.account-summary a{color:#36745d;text-decoration:none}.check-label{display:flex!important;flex-direction:row!important;align-items:center}.check-label input{width:auto}.topbar{height:auto;min-height:68px}.panel+.panel{margin-top:18px}@media(max-width:760px){.topbar{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 18px}.topbar nav{justify-content:flex-start;gap:8px}.topbar nav a{font-size:.82rem;padding:6px 4px}.quick-add summary{font-size:.82rem}.filters{align-items:stretch}.filters>input[type=search],.filters select,.filters label{width:100%;min-width:0}.filters label{display:flex;justify-content:space-between;align-items:center}.filters label input{width:62%}.table-wrap{overflow-x:auto!important;border:1px solid #e4eae6!important;background:#fff!important}table{display:table!important;min-width:640px}thead{display:table-header-group!important}tbody{display:table-row-group!important}tbody tr{display:table-row!important;background:transparent!important;border:0!important;padding:0!important}tbody td{display:table-cell!important;white-space:nowrap!important}tbody td:before{content:none!important}.expense-form{max-width:none}.expense-form label,.expense-form input,.expense-form select,.expense-form textarea{min-width:0}.page-heading{flex-wrap:wrap}.summary-grid,.wealth-grid{grid-template-columns:1fr 1fr}}
- .status-pill{display:inline-flex;align-items:center;border-radius:999px;padding:.15rem .55rem;background:#e8eef8;color:#334b70;font-size:.78rem;white-space:nowrap}.status-active{background:#e5f5ed;color:#16633c}.status-inactive{background:#f1f1f1;color:#666}.notice{padding:.75rem 1rem;border-radius:.5rem;background:#e8f5ec;color:#205d38}.actions form{display:inline}.text-button{padding:0;border:0;background:none;color:var(--accent,#315fba);font:inherit;cursor:pointer}.upcoming-panel{margin:1rem 0}.upcoming-list{list-style:none;margin:0;padding:0}.upcoming-list li{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.7rem 0;border-top:1px solid #e7eaf0}.upcoming-list time{font-weight:650;color:#42516a}.upcoming-list small{display:block;color:#707989}.upcoming-list .amount{white-space:nowrap}@media(max-width:760px){.upcoming-list li{grid-template-columns:3.8rem minmax(0,1fr)}.upcoming-list li>.amount{grid-column:2}.actions{white-space:nowrap}}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}.summary-card,.panel{background:#fff;border:1px solid #e4eae6;border-radius:14px;padding:20px}.summary-card{display:flex;flex-direction:column;gap:10px;min-height:125px}.summary-card span{color:#5f6b64;font-size:.9rem}.summary-card strong{font-size:1.55rem;color:#176b50}.summary-card small,.muted{color:#5f6b64}.summary-card.accent{background:#e7f2ec;border-color:#d6e8dd}.wealth-grid{margin-bottom:22px}.dashboard-columns{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}.panel-heading h2{font-size:1.05rem;margin:0 0 4px}.panel-heading a{color:#36745d;text-decoration:none;font-weight:600;font-size:.88rem}.panel-heading p{margin:0;font-size:.84rem}.category-list,.transaction-list{list-style:none;margin:0;padding:0}.category-list li,.transaction-list li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #edf0ee}.category-list li:last-child,.transaction-list li:last-child{border-bottom:0}.category-list strong,.transaction-list li>strong{white-space:nowrap}.transaction-list small{display:block;color:#5f6b64;margin-top:4px}.amount-out{color:#9b4e36}.amount-in{color:#176b50}.empty-state{color:#5f6b64;padding:20px 0;margin:0}@media(max-width:760px){.summary-grid{grid-template-columns:1fr}.summary-card{min-height:0}.dashboard-columns{grid-template-columns:1fr}.panel-heading{align-items:flex-start}.topbar nav .nav-action{display:none}}
+.topbar{height:auto;min-height:68px;gap:16px}.topbar nav{gap:12px;flex-wrap:wrap;justify-content:flex-end}.topbar nav a{white-space:nowrap;font-size:.84rem}.wealth-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.expense-form label small{font-weight:400;color:#5f6b64}@media(max-width:760px){.topbar{align-items:flex-start;padding-top:16px;padding-bottom:16px;flex-direction:column}.topbar nav{justify-content:flex-start}.wealth-grid{grid-template-columns:1fr 1fr}}
+.topbar nav{align-items:center}.quick-add{position:relative}.quick-add summary{list-style:none;cursor:pointer;background:#167354;color:#fff;border-radius:8px;padding:8px 12px;font-weight:650}.quick-add summary::-webkit-details-marker{display:none}.quick-add div{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;min-width:145px;padding:6px;background:#fff;border:1px solid #e4eae6;border-radius:10px;box-shadow:0 12px 30px #183a2a20}.quick-add div a{padding:9px 10px;border-radius:6px}.quick-add div a:hover{background:#e8f1ec}.filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:20px 0}.filters>input[type=search]{flex:1;min-width:190px}.filters label{display:grid;gap:5px;color:#617168;font-size:.85rem}.filters input,.filters select{font:inherit;padding:10px;border:1px solid #d5ded8;border-radius:8px;background:#fff;color:#17241f}.filters .button{min-height:42px}.clear-filter{color:#36745d;text-decoration:none;padding:10px}.transaction-badge{display:inline-block;border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700}.transaction-badge.expense{background:#fbe8e3;color:#9b4e36}.transaction-badge.income{background:#e3f3e9;color:#176b50}.transaction-badge.transfer{background:#e6edf9;color:#3d5e9a}.account-summary{margin-bottom:18px}.account-summary .category-list small{display:block;color:#5f6b64;margin-top:4px}.account-summary a{color:#36745d;text-decoration:none}.check-label{display:flex!important;flex-direction:row!important;align-items:center}.check-label input{width:auto}.topbar{height:auto;min-height:68px}.panel+.panel{margin-top:18px}@media(max-width:760px){
+.topbar{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 18px}
+.topbar nav{justify-content:flex-start;gap:8px}
+.topbar nav a{font-size:.82rem;padding:6px 4px}
+.quick-add summary{font-size:.82rem}
+.filters{align-items:stretch}
+.filters>input[type=search],.filters select,.filters label{width:100%;min-width:0}
+.filters label{display:flex;justify-content:space-between;align-items:center}
+.filters label input{width:62%}
+.expense-form{max-width:none}
+.expense-form label,.expense-form input,.expense-form select,.expense-form textarea{min-width:0}
+.page-heading{flex-wrap:wrap}
+}
+ .status-pill{display:inline-flex;align-items:center;border-radius:999px;padding:.15rem .55rem;background:#e8eef8;color:#334b70;font-size:.78rem;white-space:nowrap}.status-active{background:#e5f5ed;color:#16633c}.status-inactive{background:#f1f1f1;color:#666}.notice{padding:.75rem 1rem;border-radius:.5rem;background:#e8f5ec;color:#205d38}.actions form{display:inline}.text-button{padding:0;border:0;background:none;color:var(--accent,#315fba);font:inherit;cursor:pointer}.upcoming-panel{margin:1rem 0}.upcoming-list{list-style:none;margin:0;padding:0}.upcoming-list li{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.7rem 0;border-top:1px solid #e7eaf0}.upcoming-list time{font-weight:650;color:#42516a}.upcoming-list small{display:block;color:#5f6b64}.upcoming-list .amount{white-space:nowrap}@media(max-width:760px){.upcoming-list li{grid-template-columns:3.8rem minmax(0,1fr)}.upcoming-list li>.amount{grid-column:2}.actions{white-space:nowrap}}
 
 
 /* ==========================================================================
@@ -37,14 +55,14 @@
 .receipt-thumb{display:inline-block;line-height:0;border:1px solid #e4eae6;border-radius:10px;overflow:hidden;background:#f5f7f5}
 .receipt-thumb img{display:block;max-width:100%;max-height:180px;width:auto;height:auto}
 .receipt-thumb:hover{border-color:#167354}
-.receipt-deleted{max-width:760px;margin:0 0 18px;padding:14px 18px;border-radius:12px;background:#fdf0ec;border:1px solid #f0d3c9;color:#8a4526;font-size:.9rem}
+.receipt-deleted{max-width:760px;margin:0 0 18px;padding:14px 18px;border-radius:12px;background:#fdf0ec;border:1px solid #f0d3c9;color:#7a3e1f;font-size:.9rem}
 .receipt-missing{color:#9b4e36;font-size:.85rem;cursor:help;border-bottom:1px dotted #d9b6a8}
 @media(max-width:760px){
   .receipt-view{max-width:none}
   .receipt-thumb img{max-height:140px}
 }
 .receipt-view-danger{border-color:#f0d3c9}
-.receipt-warning{margin:12px 0 0;color:#8a4526;font-size:.9rem;font-weight:600}
+.receipt-warning{margin:12px 0 0;color:#7a3e1f;font-size:.9rem;font-weight:600}
 
 .excel-export-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
 .excel-filter,.excel-upload-form{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0}
@@ -58,3 +76,87 @@
 .import-preview .check-label{margin:16px 0}
 @media(max-width:760px){.excel-filter,.excel-upload-form{align-items:stretch;flex-direction:column}.excel-filter label,.excel-upload-form label{width:100%}.excel-filter input,.excel-upload-form input{width:100%}}
 
+/* ==========================================================================
+   批次 B-1 — 交互状态（键盘焦点 / 悬浮 / 过渡）
+   新增分节，只做增强、不覆盖既有视觉。删除本节即可完全回退。
+   ========================================================================== */
+
+/* 焦点环：白色描边 + 主色外环，在浅色卡片和深色按钮上都能看清 */
+:where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #0f5c42;
+    border-radius: 6px;
+}
+/* 输入类单独处理，避免和既有圆角/描边打架 */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #0f5c42;
+    outline-offset: 0;
+    border-color: #0f5c42;
+}
+
+/* 交互元素的过渡 */
+.button,
+.button-light,
+.quick-add summary,
+.topbar nav a,
+.actions a,
+.panel-heading a,
+.receipt-view-heading a,
+.cancel,
+.clear-filter,
+.text-button,
+.account-summary a,
+input,
+select,
+textarea,
+tbody tr {
+    transition: background-color .15s ease, border-color .15s ease,
+                color .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+
+/* 主按钮 */
+.button:hover { background: #0f5c42; }
+.button:active { background: #0a4230; }
+
+/* 次级按钮 */
+.button-light:hover { background: #d9e9e0; }
+.button-light:active { background: #cce0d5; }
+
+/* 危险按钮 */
+.button.danger:hover { background: #8e1c12; }
+.button.danger:active { background: #751710; }
+
+/* 文字型交互：悬浮时下沉一档色 */
+.topbar nav a:hover,
+.actions a:hover,
+.panel-heading a:hover,
+.receipt-view-heading a:hover,
+.cancel:hover,
+.clear-filter:hover,
+.account-summary a:hover { color: #0f5c42; }
+
+/* 快捷添加下拉 */
+.quick-add summary:hover { background: #0f5c42; }
+.quick-add summary:active { background: #0a4230; }
+
+/* 表格行悬浮：便于横向读数。注意表格在窄屏会转为卡片，因此只作用于真正的表格行 */
+@media (min-width: 701px) {
+    tbody tr:hover td { background: #f6faf7; }
+}
+
+/* 文件选择框的焦点反馈 */
+.receipt-file input:focus-visible { border-color: #0f5c42; }
+
+/* 尊重「减少动态效果」的系统偏好 */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
