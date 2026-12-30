@@ -16,5 +16,5 @@ public class Budget
     public string Category { get; set; } = string.Empty;
 
     [Range(typeof(decimal), "0", "999999999.99")]
-    public decimal PlannedAmount { get; set; }
+    [MoneyScale] public decimal PlannedAmount { get; set; }
 }

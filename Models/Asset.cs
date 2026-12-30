@@ -13,7 +13,7 @@ public class Asset
     public string Type { get; set; } = "Other";
 
     [Range(typeof(decimal), "0", "999999999.99")]
-    public decimal CurrentValue { get; set; }
+    [MoneyScale] public decimal CurrentValue { get; set; }
 
     [StringLength(100)]
     public string? Institution { get; set; }

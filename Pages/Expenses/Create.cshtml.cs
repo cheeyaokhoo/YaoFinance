@@ -66,25 +66,11 @@ public class CreateModel(
         var bytes = await ReadAllBytesAsync(image!, cancellationToken);
         var extension = validation.Extension!;
 
-        // 先落盘：文件名是内容哈希，因此重复识别同一张图不会产生多余文件。
-        string storedPath;
-        try
-        {
-            storedPath = await imageStore.SaveAsync(bytes, extension, cancellationToken);
-        }
-        catch (IOException exception)
-        {
-            logger.LogError(exception, "Failed to save the receipt image.");
-            return StatusCode(500, new { error = "Could not save the image. Please try again." });
-        }
-
         var recognition = await receiptAi.RecognizeAsync(
             bytes, ReceiptImageValidator.ToContentType(extension), cancellationToken);
 
-        // 识别失败时删除刚落盘的文件，避免残留无用图片。
         if (!recognition.Success || recognition.Draft is null)
         {
-            imageStore.TryDelete(storedPath);
             return StatusCode(422, new { error = recognition.ErrorMessage ?? "Scanning failed. Please try again." });
         }
 
@@ -92,13 +78,23 @@ public class CreateModel(
 
         if (draft.TransactionCount != 1)
         {
-            imageStore.TryDelete(storedPath);
             return StatusCode(422, new
             {
                 error = draft.TransactionCount > 1
                     ? $"Detected about {draft.TransactionCount} transactions. Only one can be recorded at a time — please crop the image down to a single transaction and try again."
                     : "Could not confirm how many transactions are in this image. Please try a clearer screenshot."
             });
+        }
+
+        string storedPath;
+        try
+        {
+            storedPath = await imageStore.SaveAsync(bytes, extension, cancellationToken);
+        }
+        catch (IOException)
+        {
+            logger.LogError("Failed to save the receipt image.");
+            return StatusCode(500, new { error = "Could not save the image. Please try again." });
         }
 
         var category = ReceiptCategoryNormalizer.Normalize(draft.Category, await BuildAllowedCategoriesAsync());

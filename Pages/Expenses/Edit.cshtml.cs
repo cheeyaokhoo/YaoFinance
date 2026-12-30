@@ -39,7 +39,7 @@ public class EditModel(FinanceDbContext db, ReceiptImageStore imageStore) : Page
         if (!ModelState.IsValid) { await LoadLookupsAsync(); return Page(); }
         existing.Date = Expense.Date;
         existing.Amount = Expense.Amount;
-        existing.Type = Expense.Type;
+        existing.Type = "Expense";
         existing.Category = Expense.Category;
         existing.SubCategory = Expense.SubCategory;
         existing.Merchant = Expense.Merchant;

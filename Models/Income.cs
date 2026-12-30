@@ -13,9 +13,10 @@ public class Income
     public string Source { get; set; } = string.Empty;
 
     [Range(typeof(decimal), "0.01", "999999999.99")]
-    public decimal Amount { get; set; }
+    [MoneyScale] public decimal Amount { get; set; }
 
     [Required] public int AccountId { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public Account? Account { get; set; }
 
     [StringLength(1000)]

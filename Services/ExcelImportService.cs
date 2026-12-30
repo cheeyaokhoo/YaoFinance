@@ -697,6 +697,8 @@ public sealed class ExcelImportService(
         foreach (var candidate in preview.Candidates)
         {
             if (!candidate.IsValid || candidate.Payload is AccountImport) continue;
+            if (accounts.Any(a => !a.IsActive && (Normalize(a.Name) == Normalize(candidate.AccountName ?? "") || Normalize(a.Name) == Normalize(candidate.DestinationAccountName ?? ""))))
+                Invalidate(candidate, ["Cannot post to an archived account."]);
             if (candidate.AccountName is not null && AccountKey(candidate.AccountName) is null)
                 Invalidate(candidate, [$"Account '{candidate.AccountName}' does not exist and is not included in the Accounts worksheet."]);
             if (candidate.DestinationAccountName is not null && AccountKey(candidate.DestinationAccountName) is null)
@@ -936,6 +938,7 @@ public sealed class ExcelImportService(
     private static Account ResolveAccount(IReadOnlyDictionary<string, Account> accounts, string name, IReadOnlySet<string> selectedNames)
     {
         if (!accounts.TryGetValue(Normalize(name), out var account)) throw new ExcelImportException($"Account '{name}' is not available for the selected rows.");
+        if (!account.IsActive) throw new ExcelImportException("Cannot post to an archived account.");
         if (account.Id == 0 && !selectedNames.Contains(Normalize(name))) throw new ExcelImportException($"Select the new account '{name}' before importing its transactions.");
         return account;
     }

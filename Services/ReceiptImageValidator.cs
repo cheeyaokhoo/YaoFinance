@@ -48,17 +48,17 @@ public static class ReceiptImageValidator
 
         // 扩展名谎报时仍以文件内容为准，但给出明确提示，避免用户困惑。
         var declared = Path.GetExtension(file.FileName);
-        if (!string.IsNullOrWhiteSpace(declared)
-            && !AllowedExtensions.Contains(declared, StringComparer.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(declared) || file.FileName.IndexOfAny(['/', '\\', ':']) >= 0 || file.FileName.Length > 255
+            || !AllowedExtensions.Contains(declared, StringComparer.OrdinalIgnoreCase) || !string.Equals(declared.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ? ".jpg" : declared, detected, StringComparison.OrdinalIgnoreCase))
         {
-            return ImageValidationResult.Fail($"The extension {declared} is not supported. Please upload a JPEG, PNG or WebP image.");
+            return ImageValidationResult.Fail("Invalid filename or extension. Please upload a JPEG, PNG or WebP image.");
         }
 
         return ImageValidationResult.Ok(detected);
     }
 
     /// <summary>按文件头判定真实格式；无法识别时返回 null。</summary>
-    private static string? DetectFormat(ReadOnlySpan<byte> header)
+    internal static string? DetectFormat(ReadOnlySpan<byte> header)
     {
         // JPEG: FF D8 FF
         if (header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF)

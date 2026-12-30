@@ -1,3 +1,6 @@
+using Iris_project.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,20 +56,79 @@ builder.Services.AddHttpClient<Iris_project.Services.IReceiptAiService, Iris_pro
 });
 builder.Services.AddScoped<Iris_project.Services.ReceiptImageStore>();
 
-var app = builder.Build();
-app.UseStaticFiles();
+builder.Logging.AddFilter(
+    "Microsoft.AspNetCore.Diagnostics", LogLevel.Error);
+builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.None);
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (builder.Environment.IsProduction())
 {
-    app.MapOpenApi();
+    builder.Services.AddDbContext<SqlOwnerContext>(o => OwnerContext.Configure(o, true, financeConnectionString));
+    builder.Services.AddScoped<OwnerContext>(sp => sp.GetRequiredService<SqlOwnerContext>());
 }
+else builder.Services.AddDbContext<OwnerContext>(o => OwnerContext.Configure(o, false, financeConnectionString));
 
+builder.Services.AddIdentityCore<IdentityUser>(o =>
+{
+    o.Password.RequiredLength = 12;
+    o.Lockout.MaxFailedAccessAttempts = 5;
+    o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+}).AddEntityFrameworkStores<OwnerContext>().AddSignInManager().AddDefaultTokenProviders();
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Events.OnValidatePrincipal = async context =>
+    {
+        var manager = context.HttpContext.RequestServices.GetRequiredService<SignInManager<IdentityUser>>();
+        if ((await manager.ValidateSecurityStampAsync(context.Principal))?.Id != "owner")
+            context.RejectPrincipal();
+    };
+    o.LoginPath = "/Login";
+    o.Cookie.Name = "__Host-YaoOwner";
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+    o.ExpireTimeSpan = TimeSpan.FromHours(8);
+    o.SlidingExpiration = false;
+});
+builder.Services.AddAuthorization(o => o.FallbackPolicy = o.DefaultPolicy);
+var app = builder.Build();
+if (args.FirstOrDefault() == "owner")
+{
+    Environment.ExitCode = await Iris_project.Services.OwnerCommand.RunAsync(app, args);
+    return;
+}
+app.UseExceptionHandler(handler => handler.Run(async context =>
+{
+    var exception = context.Features
+        .Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()
+        ?.Error;
+
+    var logger = context.RequestServices
+        .GetRequiredService<ILogger<Program>>();
+
+    logger.LogError(exception,
+        "Request failed {Trace}", context.TraceIdentifier);
+
+    context.Response.StatusCode = 500;
+
+    await context.Response.WriteAsync("Request failed.");
+}));
 app.UseHttpsRedirection();
-
+app.UseWhen(c => c.Request.Path.StartsWithSegments("/css") || c.Request.Path.StartsWithSegments("/js"),
+    branch => branch.UseStaticFiles());
+app.UseRouting();
+app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    await next();
+});
 app.UseAuthorization();
-
+if (app.Environment.IsDevelopment()) app.MapOpenApi().RequireAuthorization();
 app.MapRazorPages();
 app.MapControllers();
-
 app.Run();
+
+public partial class Program { }

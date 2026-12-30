@@ -15,7 +15,7 @@ public class SavingsPlan
 
     [Column("MonthlyAmount")]
     [Range(typeof(decimal), "0.01", "999999999.99")]
-    public decimal PlannedAmount { get; set; }
+    [MoneyScale] public decimal PlannedAmount { get; set; }
 
     [Required, StringLength(20), RegularExpression("^Monthly$")]
     public string Frequency { get; set; } = "Monthly";
@@ -30,6 +30,7 @@ public class SavingsPlan
     public DateTime? EndDate { get; set; }
 
     public int? InvestmentId { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public Investment? Investment { get; set; }
 
     [StringLength(100)]

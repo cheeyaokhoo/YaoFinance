@@ -31,7 +31,6 @@ public class DeepSeekReceiptAiService(
         var model = settings["Model"];
         if (string.IsNullOrWhiteSpace(model)) model = "deepseek-flash";
 
-        var apiKey = settings["ApiKey"];
         var prompt = BuildPrompt(DateTime.Today);
         var base64 = Convert.ToBase64String(imageBytes);
 
@@ -57,11 +56,6 @@ public class DeepSeekReceiptAiService(
             ]
         };
 
-        logger.LogInformation(
-            "[Receipt] Request -> model={Model} contentType={ContentType} imageBytes={ImageBytes} base64Chars={Base64Chars} promptChars={PromptChars} maxTokens={MaxTokens} apiKeyConfigured={ApiKeyConfigured}",
-            model, contentType, imageBytes.Length, base64.Length, prompt.Length, request.MaxTokens,
-            !string.IsNullOrWhiteSpace(apiKey));
-
         try
         {
             using var response = await httpClient.PostAsJsonAsync(
@@ -70,13 +64,9 @@ public class DeepSeekReceiptAiService(
             // 先取原始响应文本：出问题时唯一能看清真相的东西。
             var rawBody = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            logger.LogInformation(
-                "[Receipt] Response <- HTTP {StatusCode} bodyChars={BodyChars}",
-                (int)response.StatusCode, rawBody.Length);
-
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogError("[Receipt] API error body: {Body}", Truncate(rawBody, 1000));
+                logger.LogError("Receipt recognition failed.");
                 return ReceiptRecognitionResult.Fail(DescribeHttpFailure(response.StatusCode));
             }
 
@@ -85,42 +75,21 @@ public class DeepSeekReceiptAiService(
             {
                 payload = JsonSerializer.Deserialize<VisionChatResponse>(rawBody, JsonOptions);
             }
-            catch (JsonException exception)
+            catch (JsonException)
             {
-                logger.LogError(exception, "[Receipt] Response was not valid JSON: {Body}", Truncate(rawBody, 1000));
+                logger.LogError("Receipt recognition failed.");
                 return ReceiptRecognitionResult.Fail("The scanning service returned something unreadable. Please try again.");
             }
 
             var choice = payload?.Choices?.FirstOrDefault();
             var content = choice?.Message?.Content;
-            var reasoning = choice?.Message?.ReasoningContent;
-
-            logger.LogInformation(
-                "[Receipt] Parsed: choices={Choices} finishReason={FinishReason} contentChars={ContentChars} reasoningChars={ReasoningChars}",
-                payload?.Choices?.Count ?? 0,
-                choice?.FinishReason ?? "(none)",
-                content?.Length ?? 0,
-                reasoning?.Length ?? 0);
 
             if (string.IsNullOrWhiteSpace(content))
             {
-                // 三种典型成因，日志里直接指出来，免得靠猜。
-                var diagnosis = choice is null
-                    ? "response contained no choices at all"
-                    : string.Equals(choice.FinishReason, "length", StringComparison.OrdinalIgnoreCase)
-                        ? "output was truncated by max_tokens (thinking mode likely consumed the budget)"
-                        : !string.IsNullOrWhiteSpace(reasoning)
-                            ? "model returned only reasoning_content and no final answer"
-                            : "model returned an empty message content";
-
-                logger.LogError(
-                    "[Receipt] Empty content — {Diagnosis}. Full response body: {Body}",
-                    diagnosis, Truncate(rawBody, 4000));
+                logger.LogError("Empty receipt response.");
 
                 return ReceiptRecognitionResult.Fail("The AI returned no result. Please try again.");
             }
-
-            logger.LogInformation("[Receipt] Model content: {Content}", Truncate(content, 2000));
 
             return ParseDraft(content);
         }
@@ -136,9 +105,7 @@ public class DeepSeekReceiptAiService(
         }
         catch (HttpRequestException exception)
         {
-            logger.LogError(exception,
-                "Call to the DeepSeek recognition API failed (BaseAddress={BaseAddress}).",
-                httpClient.BaseAddress);
+            logger.LogError("Receipt recognition failed.");
 
             // TLS 层握手失败（例如企业网络、代理、证书拦截）与普通断网表现不同，分开提示。
             var isTlsFailure = exception.InnerException is System.Security.Authentication.AuthenticationException
@@ -148,9 +115,9 @@ public class DeepSeekReceiptAiService(
                 ? "Could not establish a secure connection to the scanning service. This is usually a network, proxy or TLS configuration problem."
                 : "Could not reach the scanning service. Check your connection and try again.");
         }
-        catch (JsonException exception)
+        catch (JsonException)
         {
-            logger.LogError(exception, "Failed to parse the DeepSeek response.");
+            logger.LogError("Receipt recognition failed.");
             return ReceiptRecognitionResult.Fail("The scanning service returned something unreadable. Please try again.");
         }
     }
@@ -161,7 +128,7 @@ public class DeepSeekReceiptAiService(
         var json = ExtractJsonObject(content);
         if (json is null)
         {
-            logger.LogWarning("No JSON object found in the model response. First 500 chars: {Content}", Truncate(content, 500));
+            logger.LogWarning("Receipt recognition failed.");
             return ReceiptRecognitionResult.Fail("Could not read any transaction details from this image. Try a clearer screenshot, or enter it manually.");
         }
 
@@ -170,9 +137,9 @@ public class DeepSeekReceiptAiService(
         {
             payload = JsonSerializer.Deserialize<DeepSeekReceiptPayload>(json, JsonOptions);
         }
-        catch (JsonException exception)
+        catch (JsonException)
         {
-            logger.LogWarning(exception, "The JSON returned by the model could not be deserialized: {Json}", Truncate(json, 500));
+            logger.LogWarning("Receipt recognition failed.");
             return ReceiptRecognitionResult.Fail("The scan result was malformed. Please try again, or enter it manually.");
         }
 

@@ -1,0 +1,14 @@
+@page
+@model LoginModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · YaoFinance</title><link rel="stylesheet" href="~/css/site.css" /></head>
+<body><main class="container" style="max-width:440px;margin:12vh auto">
+<h1>YaoFinance</h1>
+<form method="post" class="expense-form">
+    <div asp-validation-summary="All" class="validation" role="alert"></div>
+    <label>Owner password<input type="password" autocomplete="current-password" name="password" required autofocus /></label>
+    <label><input asp-for="RememberMe" /> Remember me for 14 days</label>
+    <button class="button">Sign in</button>
+</form></main></body></html>

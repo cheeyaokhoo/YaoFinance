@@ -10,14 +10,16 @@ public class Transfer
     public DateTime Date { get; set; } = DateTime.Today;
 
     [Range(typeof(decimal), "0.01", "999999999.99")]
-    public decimal Amount { get; set; }
+    [MoneyScale] public decimal Amount { get; set; }
 
     [Required]
     public int FromAccountId { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public Account? FromAccount { get; set; }
 
     [Required]
     public int ToAccountId { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public Account? ToAccount { get; set; }
 
     [StringLength(1000)]

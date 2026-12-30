@@ -13,7 +13,7 @@ public class RecurringTransaction
     public string Type { get; set; } = "Expense";
 
     [Range(typeof(decimal), "0.01", "999999999.99")]
-    public decimal Amount { get; set; }
+    [MoneyScale] public decimal Amount { get; set; }
 
     [Required, StringLength(20), RegularExpression("^Monthly$")]
     public string Frequency { get; set; } = "Monthly";
@@ -31,9 +31,11 @@ public class RecurringTransaction
 
     [Required]
     public int AccountId { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public Account? Account { get; set; }
 
     public int? DestinationAccountId { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public Account? DestinationAccount { get; set; }
 
     [StringLength(100)]
@@ -43,5 +45,6 @@ public class RecurringTransaction
     public string? Description { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public ICollection<RecurringTransactionOccurrence> Occurrences { get; set; } = new List<RecurringTransactionOccurrence>();
 }

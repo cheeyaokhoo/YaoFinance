@@ -27,7 +27,8 @@ public class RecurringTransactionPostingWorker(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Failed to post due recurring transactions.");
+            logger.LogError(exception,
+                "Recurring transaction posting failed.");
         }
     }
 }
